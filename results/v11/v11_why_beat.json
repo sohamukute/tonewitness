@@ -1,0 +1,47 @@
+[
+ {
+  "piece": 107,
+  "named": 27,
+  "step": 2,
+  "nats": 25.4,
+  "again": 14.5,
+  "notes_alone": 23.8,
+  "drums_alone": -0.5,
+  "apart_ms": 0.8,
+  "same_notes": 0.297,
+  "same_chord": 0.6,
+  "places": 8100,
+  "places_with_more": 1,
+  "middle_place": 0.122
+ },
+ {
+  "piece": 260,
+  "named": 18,
+  "step": 3,
+  "nats": 27.6,
+  "again": 27.6,
+  "notes_alone": 22.9,
+  "drums_alone": -0.8,
+  "apart_ms": 1.4,
+  "same_notes": 0.314,
+  "same_chord": 0.4,
+  "places": 8100,
+  "places_with_more": 0,
+  "middle_place": 0.129
+ },
+ {
+  "piece": 264,
+  "named": 53,
+  "step": 3,
+  "nats": 25.2,
+  "again": 25.2,
+  "notes_alone": 23.7,
+  "drums_alone": -0.7,
+  "apart_ms": -0.3,
+  "same_notes": 0.389,
+  "same_chord": 0.65,
+  "places": 8100,
+  "places_with_more": 0,
+  "middle_place": 0.125
+ }
+]

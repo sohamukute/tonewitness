@@ -1,0 +1,14 @@
+beat: 3 of 200 strangers named [(107, 'beat 27', 25.4), (260, 'beat 18', 27.6), (264, 'beat 53', 25.2)], highest [27.6, 25.4, 25.2, 22.7], bar 25.1; own song named 20 of 20
+tick: 0 of 200 strangers named [], highest [0.7, 0.4, 0.2, 0.0], bar 25.1; own song named 20 of 20
+pump: 13 of 200 strangers named [(105, 'pump 34', 25.7), (145, 'pump 79', 25.2), (182, 'pump 34', 28.9), (212, 'pump 34', 98.5), (240, 'pump 34', 44.5)], highest [98.5, 70.2, 66.0, 46.3], bar 25.1; own song named 20 of 20
+dull: 0 of 200 strangers named [], highest [23.9, 22.4, 22.2, 22.1], bar 25.1; own song named 20 of 20
+slow: 16 of 60 strangers named [(100, 'slow 69', 27.7), (101, 'slow 83', 32.4), (102, 'slow 6', 34.2), (103, 'slow 51', 37.3), (105, 'slow 26', 36.5)], highest [44.2, 37.3, 36.5, 34.7], bar 25.1; own song named 19 of 20
+kit: 60 of 60 strangers named [(100, 'kit 95', 34.0), (101, 'kit 85', 37.9), (102, 'kit 70', 56.3), (103, 'kit 88', 46.8), (104, 'kit 72', 47.5)], highest [69.1, 68.6, 63.8, 60.7], bar 25.1; own song named 20 of 20
+ask 10.0 : 711 recordings; right first 100.00% -> 100.00%, named 97.05% -> 97.05%, difference +0.00 points [np.float64(0.0), np.float64(0.0)], wrong names 0 -> []
+ask 2.0 : 237 recordings; right first 97.89% -> 97.89%, named 79.32% -> 79.32%, difference +0.00 points [np.float64(0.0), np.float64(0.0)], wrong names 0 -> []
+ask 1.0 : 237 recordings; right first 90.30% -> 89.87%, named 67.93% -> 67.51%, difference -0.42 points [np.float64(-1.27), np.float64(0.0)], wrong names 0 -> []
+crowd 10.0 : 400 recordings; right first 87.00% -> 87.25%, named 72.50% -> 72.50%, difference +0.00 points [np.float64(0.0), np.float64(0.0)], wrong names 0 -> []
+crowd 10.0 0: 100 recordings; right first 96.00% -> 96.00%, named 86.00% -> 86.00%, difference +0.00 points [np.float64(0.0), np.float64(0.0)], wrong names 0 -> []
+crowd 10.0 -5: 100 recordings; right first 92.00% -> 93.00%, named 77.00% -> 77.00%, difference +0.00 points [np.float64(0.0), np.float64(0.0)], wrong names 0 -> []
+crowd 10.0 -10: 100 recordings; right first 84.00% -> 84.00%, named 69.00% -> 69.00%, difference +0.00 points [np.float64(0.0), np.float64(0.0)], wrong names 0 -> []
+crowd 10.0 -15: 100 recordings; right first 76.00% -> 76.00%, named 58.00% -> 58.00%, difference +0.00 points [np.float64(0.0), np.float64(0.0)], wrong names 0 -> []
