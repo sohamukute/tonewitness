@@ -1,0 +1,4 @@
+heard clear: 3 plays, 3 logged once (100.0%; at least 36.8% with 95% confidence), 0 more than once, 0 not at all; loudness in the log -2 dB in the middle case, -3 to -1
+heard faint: 3 plays, 3 logged once (100.0%; at least 36.8% with 95% confidence), 0 more than once, 0 not at all; loudness in the log -12 dB in the middle case, -12 to -11
+entries that nobody wrote down: 0
+VERDICT: not enough: 3 clear plays of 60

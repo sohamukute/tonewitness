@@ -13,7 +13,7 @@ GET    /                                this page
 If TONEWITNESS_TOKEN is set every /api call needs "Authorization: Bearer TOKEN" (or ?token= for /api/events); without it the service only listens on this computer.
 Webhook: every start and end as JSON, signed: X-Tonewitness-Signature: sha256=HMAC(TONEWITNESS_SECRET, body); tried again for a day if nobody answers.
 Timecode: Art-Net packets (25 a second) with the place in the title, for lighting desks and players that follow timecode."""
-import hashlib, hmac, json, os, queue, socket, struct, sys, threading, time, urllib.request
+import hashlib, hmac, json, os, queue, signal, socket, struct, sys, threading, time, urllib.request
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -31,7 +31,8 @@ class Monitor:
         self.plays = [json.loads(l) for l in self.file.read_text().splitlines() if l.strip()] if self.file.exists() else []
         if webhook: self.post = queue.Queue(); threading.Thread(target=self.send, args=(webhook,), daemon=True).start()
         else: self.post = None
-        if source: threading.Thread(target=self.listen, daemon=True).start()
+        self.over, self.ear = False, threading.Thread(target=self.listen, daemon=True)
+        if source: self.ear.start()
         if timecode: threading.Thread(target=self.lights, args=(timecode,), daemon=True).start()
 
     def tell(self, kind, facts):
@@ -44,6 +45,11 @@ class Monitor:
         with self.lock:
             for q in self.hears: q.put((kind, facts))
 
+    def stop(self):
+        """The play that still runs is written down before the program ends."""
+        self.over = True
+        if self.ear.is_alive(): self.ear.join(30)
+
     def listen(self):
         live = self.source.split(":")[0] == "mic" or "://" in self.source
         while True:
@@ -51,6 +57,7 @@ class Monitor:
                 for _ in self.C.log(self.clocked(E.stream(self.source, .5, live=not live)), tell=self.tell): pass
                 if not live: return                                                   # a file has an end
             except Exception as e: print("monitor:", e, flush=True)
+            if self.over: return
             self.now = None; time.sleep(5)
 
     def clocked(self, blocks):
@@ -58,6 +65,7 @@ class Monitor:
         n, self.zero = 0, 1e18
         told = False
         for b in blocks:
+            if self.over: return
             n += len(b) / E.SR; self.zero = min(self.zero + 2e-4 * len(b) / E.SR, time.time() - n); late = time.time() - n - self.zero
             if late > 60 and not told: told = True; print(f"monitor: {late:.0f} s behind the sound. This computer is too slow for so many titles; run it with fewer.", flush=True)
             yield b
@@ -150,6 +158,6 @@ class Server(ThreadingHTTPServer):
 
 def run(C, host, port, source=None, webhook=None, timecode=None):
     if host not in ("127.0.0.1", "localhost", "::1") and not os.environ.get("TONEWITNESS_TOKEN"): raise SystemExit("tonewitness: set TONEWITNESS_TOKEN first; without it the service only listens on 127.0.0.1")
-    s = Server(C, host, port, Monitor(C, source, webhook, timecode)); print(f"Tonewitness: {len(C.facts)} titles, http://{host}:{s.server_port}/" + (f", listening to {source}" if source else ""), flush=True)
+    M = Monitor(C, source, webhook, timecode); s = Server(C, host, port, M); signal.signal(signal.SIGTERM, signal.default_int_handler); print(f"Tonewitness: {len(C.facts)} titles, http://{host}:{s.server_port}/" + (f", listening to {source}" if source else ""), flush=True)
     try: s.serve_forever()
-    except KeyboardInterrupt: pass
+    except KeyboardInterrupt: M.stop()
