@@ -1,0 +1,49 @@
+3808 (negative, first choice) pairs checked; highest correlation 0.378; copies: none
+thresholds at 1% of {'v3': 600, 'v2': 600, 'pair': 600, 'pair1d': 600, 'pair2d': 600, 'chroma': 600, 'chroma1d': 600} clean negatives: {'v3': 8.0, 'v2': 17.02, 'pair': 23.01, 'pair1d': 30.0, 'pair2d': 32.0, 'chroma': 0.732, 'chroma1d': 0.802}
+edit                   n | found at 1% false matches:       v3       v2     pair   pair1d   pair2d   chroma chroma1d | certified: v3, v2 | v3 first, partial
+speed 0.8            300 |                              100.0%   100.0%     0.0%   100.0%              0.7%          |   300/300   294/300 | 300, 0
+speed 0.9            300 |                              100.0%   100.0%     0.7%   100.0%              1.0%          |   300/300   292/300 | 300, 0
+speed 0.95           300 |                              100.0%   100.0%     0.0%   100.0%              3.0%          |   300/300   295/300 | 300, 0
+speed 0.98           300 |                              100.0%   100.0%   100.0%   100.0%             57.0%          |   300/300   298/300 | 300, 0
+speed 1.0            300 |                              100.0%   100.0%   100.0%   100.0%   100.0%   100.0%   100.0% |   300/300   299/300 | 300, 0
+speed 1.02           300 |                              100.0%   100.0%   100.0%   100.0%             74.3%          |   300/300   299/300 | 300, 0
+speed 1.05           300 |                              100.0%   100.0%     0.7%   100.0%              6.7%          |   300/300   298/300 | 300, 0
+speed 1.1            300 |                              100.0%   100.0%     0.3%   100.0%              0.7%          |   300/300   299/300 | 300, 0
+speed 1.122          300 |                              100.0%   100.0%     0.7%   100.0%   100.0%     0.7%    93.0% |   300/300   300/300 | 300, 0
+speed 1.15           300 |                              100.0%   100.0%     0.0%   100.0%              0.7%          |   300/300   298/300 | 300, 0
+speed 1.2            300 |                              100.0%   100.0%     0.3%   100.0%              0.7%          |   300/300   298/300 | 300, 0
+speed 1.25           300 |                              100.0%   100.0%     0.0%   100.0%   100.0%     0.3%    89.3% |   300/300   297/300 | 300, 0
+speed 1.3            300 |                              100.0%   100.0%     0.0%   100.0%              0.3%          |   300/300   297/300 | 300, 0
+speed 1.4            300 |                              100.0%   100.0%     0.0%   100.0%              0.3%          |   300/300   295/300 | 300, 0
+tempo 0.9            300 |                              100.0%    99.7%    94.7%    84.0%   100.0%    95.0%          |   297/300   287/300 | 300, 1
+tempo 1.1            300 |                              100.0%   100.0%    98.0%    95.7%   100.0%    92.0%    31.0% |   300/300   295/300 | 300, 0
+tempo 1.2            300 |                              100.0%    99.7%    47.7%    23.3%   100.0%    28.0%          |   297/300   287/300 | 300, 0
+pitch -2             300 |                              100.0%   100.0%     0.7%    54.0%   100.0%     0.3%          |   300/300   293/300 | 300, 0
+pitch 2              300 |                              100.0%    99.7%     0.7%    61.3%   100.0%     0.7%     3.0% |   299/300   290/300 | 300, 0
+pitch 4              300 |                               99.3%    98.7%     0.0%     7.0%   100.0%     0.7%          |   294/300   271/300 | 300, 0
+measured             300 |                              100.0%   100.0%     2.3%    99.0%    95.3%     3.3%    78.3% |   300/300   297/300 | 300, 0
+speed+mp3 1.0        300 |                              100.0%   100.0%   100.0%   100.0%            100.0%          |   300/300   299/300 | 300, 0
+speed+mp3 1.14       300 |                              100.0%   100.0%     0.3%   100.0%              0.3%          |   300/300   300/300 | 300, 0
+speed+phone 1.0      300 |                              100.0%   100.0%   100.0%   100.0%             61.7%          |   299/300   300/300 | 300, 0
+speed+phone 1.14     300 |                              100.0%    99.7%     0.3%   100.0%    99.7%     0.7%    10.3% |   296/300   295/300 | 300, 1
+cut                  300 |                              100.0%                                                       |   300/300           | 300, 0
+loop 2 s             300 |                              100.0%                                                       |   298/300           | 300, 1
+loop 4 s             300 |                              100.0%                                                       |   300/300           | 300, 0
+shuffle 1 s          300 |                              100.0%                                                       |   299/300           | 300, 1
+stutter 0.5 s        300 |                               99.7%                                                       |   291/300           | 299, 7
+ramp 5%              300 |                              100.0%                                                       |   300/300           | 300, 0
+ramp 10%             300 |                              100.0%                                                       |   299/300           | 300, 1
+speech 0 dB          300 |                               80.3%                                                       |    42/300           | 267, 124
+reverb 2 s           300 |                               69.3%                                                       |    18/300           | 252, 80
+slowed + reverb 0.85 300 |                               52.7%                                                       |    10/300           | 211, 43
+v3: wrong certificates 0, of them copies 0; clean negatives 0 of 600 clips (95% bound 0.50%) []
+v2: wrong certificates 42, of them copies 0; clean negatives 0 of 600 clips (95% bound 0.50%) [('088860', '088874'), ('088874', '088860'), ('136276', '122358')]
+v3 receipts on 7500 right answers to standard edits: speed within 0.5% 100.0%, pitch within 0.25 st 100.0%, start within 50 ms 99.8%
+median ms after the spectrogram: {'v3': 101, 'v2': 214, 'pair': 12, 'pair1d': 266, 'pair2d': 1240, 'chroma': 236, 'chroma1d': 5851}
+F4: certified, v3 minus v2 over 300 clips: +1.5% (95% interval +1.0% to +1.9%, lower bound +1.1%); 99th percentile of wrong votes 17.0 -> 8.0
+F5: found, v3 minus pair over 6 edits: +59.6% (95% interval +58.4% to +60.8%, lower bound +58.6%); largest gap on one edit +100.0%, smallest +0.0%; time, v3 over pair: 8.42
+F5: found, v3 minus pair1d over 6 edits: +45.7% (95% interval +42.9% to +48.4%, lower bound +43.4%); largest gap on one edit +92.3%, smallest +0.0%; time, v3 over pair1d: 0.38
+F5: found, v3 minus chroma over 6 edits: +63.8% (95% interval +62.4% to +65.1%, lower bound +62.6%); largest gap on one edit +99.7%, smallest +0.0%; time, v3 over chroma: 0.43
+F5: found, v3 minus chroma1d over 2 edits: +83.0% (95% interval +79.8% to +85.8%, lower bound +80.3%); largest gap on one edit +97.0%, smallest +0.0%; time, v3 over chroma1d: 0.02
+F5: found, v3 minus pair2d over 10 edits: -0.0% (95% interval -0.2% to +0.1%, lower bound -0.1%); largest gap on one edit +4.7%, smallest -0.7%; time, v3 over pair2d: 0.08
+real	3m49.461s
