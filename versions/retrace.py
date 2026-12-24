@@ -62,6 +62,22 @@ PERIOD, ROUNDS = (0.08, 3.0), 3    # s: repeats at these periods do not count, o
 FOUND = (10, 0.1)                  # peaks that must sit on the track's peaks: 10, and a tenth of all that count
 SAME = 0.2                         # v6: what same_sound() must reach
 
+# v7 rule: v4's bar, reached by a search that knows the usual edits. A key leaves out how high a triplet sits
+# and how long it is, since an edit changes both. But each usual edit leaves one number as it was, and that is looked up too
+ALONG = {"speed": lambda k, span: k + B * np.log2(span),       # faster or slower: pitch and time move together
+         "tempo": lambda k, span: k,                           # only the tempo changes
+         "pitch": lambda k, span: B * np.log2(span)}           # only the pitch changes
+KINDS = {"as it is": "tempo", "speed": "speed", "tempo": "tempo", "pitch": "pitch"}  # what may have been done, and the line its hits come from
+WIDE = 1000.0                      # more than any of those numbers, to sort by key first
+BLUR = (0.5, 0.015)                # how far a room moves things: bins in pitch, s in the length of a triplet
+EDGE = (0.4, 0.01)                 # a part of a key this near to the next level (bins, s) asks that level too
+GRID = {"as it is": (1.0, 0.05), "speed": (0.5, 0.1), "tempo": (0.75, 0.1), "pitch": (0.5, 0.05)}  # vote cells: bins of the edit, s
+FIRST = 3                          # tracks to line up for each kind
+FEW, COST = 5, 3                   # least votes of a further line on a track; covered peaks that each change of line costs
+CROWD = (20, 5)                    # chance level of votes: those of the 20th track for this kind of edit, at least 5
+LEAD, BAR, BAR_ANY = 8, 12, 8      # each doubling of the votes over that is worth 8 peaks on top of v4's margin, which must reach 12, or 8 in v4's search
+BLOCK = 500                        # v4's search looks at the fullest vote cells of each 500 tracks, as in its own tests, not only of the whole index
+
 
 def decode(path, sr=SR):
     """Any file FFmpeg reads -> mono float32 at sr."""
@@ -142,6 +158,15 @@ def triplets(t, k, g, fan=FAN):
     pitch shift. Returns key, anchor time, anchor bin, span (t_c - t_a) and
     the two level steps g_b - g_a, g_c - g_a in dB, which carry the timbre
     and mix of this recording (checked at query time, not hashed)."""
+    A, b, c, span = _threes(t, k, fan)
+    q1 = np.rint((k[b] - k[A]) / QK).astype(np.int64) + FQ
+    q2 = np.rint((k[c] - k[A]) / QK).astype(np.int64) + FQ
+    qr = np.minimum(((t[b] - t[A]) / span * NR).astype(np.int64), NR - 1)
+    return (q1 * (2 * FQ + 1) + q2) * NR + qr, t[A], k[A], span, g[b] - g[A], g[c] - g[A]
+
+
+def _threes(t, k, fan):
+    """The peaks a, b, c of each triplet, and its length t_c - t_a."""
     P = _partners(t, k, fan)
     ib, ic = np.triu_indices(fan, 1)
     A = np.repeat(np.arange(len(t)), len(ib))
@@ -150,11 +175,7 @@ def triplets(t, k, g, fan=FAN):
     A, b, c = A[ok], b[ok], c[ok]
     span = t[c] - t[A]
     ok = (span >= SPAN_MIN) & (t[b] > t[A]) & (t[c] > t[b])
-    A, b, c, span = A[ok], b[ok], c[ok], span[ok]
-    q1 = np.rint((k[b] - k[A]) / QK).astype(np.int64) + FQ
-    q2 = np.rint((k[c] - k[A]) / QK).astype(np.int64) + FQ
-    qr = np.minimum(((t[b] - t[A]) / span * NR).astype(np.int64), NR - 1)
-    return (q1 * (2 * FQ + 1) + q2) * NR + qr, t[A], k[A], span, g[b] - g[A], g[c] - g[A]
+    return A[ok], b[ok], c[ok], span[ok]
 
 
 def pairs(t, k, g):
@@ -190,11 +211,12 @@ class Index:
     cap limits the entries per key and track, so a track that repeats its own
     keys (noise, drones) cannot collect votes. v2 has no cap. v3 uses CAP and
     needs the reference peaks with their levels, which add() takes as peaks."""
+    hide = -1                      # a track left out of every search, so that a clip can be asked against all but itself
 
     def __init__(self, invariant=True, cap=None):
         self.invariant, self.cap = invariant, cap
         self.keyfn = triplets if invariant else pairs
-        self.names, self.dur, self.peaks, self._parts = [], [], [], []
+        self.names, self.dur, self.peaks, self._parts, self._sorted = [], [], [], [], {}
 
     def add(self, name, feats, dur, peaks=None):
         if peaks is None:  # v2: the anchors, by time
@@ -224,7 +246,19 @@ class Index:
             cnt[cnt > common * max(len(self.names), 500)] = 0
         qi = np.repeat(np.arange(len(qkey)), cnt)
         ei = np.arange(cnt.sum()) + np.repeat(lo - np.cumsum(cnt) + cnt, cnt)
+        if self.hide >= 0:
+            keep = self.track[ei] != self.hide
+            qi, ei = qi[keep], ei[keep]
         return qi, ei
+
+    def along(self, line):
+        """The entries sorted by key and then by the number that this line leaves as it was: both in one number, and the
+        order. Made when first asked for."""
+        if line not in self._sorted:
+            x = self.key * WIDE + ALONG[line](self.ka, self.span)
+            o = np.argsort(x, kind="stable").astype(np.int32)
+            self._sorted[line] = x[o], o
+        return self._sorted[line]
 
 
 def edit_kind(speed, semitones, tol_st=0.25, tol_speed=0.005):
@@ -310,9 +344,153 @@ def recognise(index, p, dur):
     count = _news(p[0], p[1])
     cands = [_line_up(index, hit, tq, p, c, count) for c in _vote(index, hit, tq, TOP)]
     for c in cands:
-        c["margin"] = (c["coverage"] - FOUND[1]) * c["inside"] - FOUND[0] if c["inside"] >= INSIDE else -math.inf
+        c["margin"] = _margin(c)
         c["verdict"] = "none" if c["margin"] < 0 else "certified" if c["strict"] >= STRICT and c["track"] in sure else "found"
     return sorted(cands, key=lambda c: (c["verdict"] == "certified", c["margin"]), reverse=True)
+
+
+def find(index, p, dur):
+    """v7 rule, same index and arguments as recognise(). Returns the tracks it finds, best first, [] if none, each with what
+    search() tells and verdict, as in recognise()."""
+    best = {c["track"]: c for c in sorted(search(index, p, dur), key=lambda c: c["margin"]) if c["margin"] >= 0}
+    out = list(best.values())                      # each track once, in its best line-up
+    sure = [c["track"] for c in identify(index, p, dur)[:1] if c["verdict"] == "certified"] if out else []
+    for c in out:
+        c["verdict"] = "certified" if c["strict"] >= STRICT and c["track"] in sure else "found"
+    return sorted(out, key=lambda c: (c["verdict"] == "certified", c["margin"]), reverse=True)
+
+
+def search(index, p, dur):
+    """For each usual edit (KINDS) the FIRST tracks with most votes, lined up with the query, and the TOP tracks of v4's
+    search, which takes any tempo with any pitch. Adds to what _line_up() tells kind, the edit assumed, and margin, at least
+    0 for a track that is found, see _joint(). A track may come up more than once."""
+    trip, key, who = _keys(p)
+    count, middle, out = _news(p[0], p[1]), dur / 2, []
+    hits = {line: _hits_along(index, trip, key, who, line) for line in ALONG}
+    for kind, line in KINDS.items():
+        h = hits[line]
+        i, cell, at, _ = _cells(index, h, kind, trip[0], middle)
+        track = index.track[h[1]]
+        code, votes, _ = _fullest(track[i].astype(np.int64), cell, at, h[0][i])
+        most = np.zeros(max(len(index.names), CROWD[0]), int)
+        np.maximum.at(most, code >> 25, votes)
+        crowd = max(np.partition(most, -CROWD[0])[-CROWD[0]], CROWD[1])
+        for r in np.argsort(-most, kind="stable")[:FIRST]:
+            if most[r] >= 3:
+                own = track == r
+                lines = _lines(index, tuple(v[own] for v in h), kind, trip[0], middle)
+                c = _cover(index, p, {"track": int(r), "name": index.names[r], "kind": kind, "score": int(most[r])}, lines, count, COST)
+                out.append(c | {"margin": _joint(c, crowd)})
+    tq, _, hit = _hits(index, p, dur, STEP_TOL, ASK, COMMON)
+    return out + _any(index, hit, tq, p, count)
+
+
+def _any(index, hit, tq, p, count):
+    """v4's search with v7's margin."""
+    out = [_line_up(index, hit, tq, p, c, count) for c in _vote(index, hit, tq, TOP, BLOCK)]
+    crowd = max(out[-1]["score"] if len(out) == TOP else 0, CROWD[1])
+    return [c | {"kind": "any", "margin": _joint(c, crowd, BAR_ANY)} for c in out]
+
+
+def _keys(p):
+    """The query's triplets, each key to look up, and whose it is. A part of a key near the edge of its level asks the
+    next level as well."""
+    t, k, g = p
+    a, b, c, span = _threes(t, k, ASK)
+    x = np.stack([(k[b] - k[a]) / QK, (k[c] - k[a]) / QK, (t[b] - t[a]) / span * NR - 0.5])
+    level = np.rint(x)
+    near = 0.5 - np.abs(x - level) < np.stack([np.full(len(a), EDGE[0] / QK)] * 2 + [EDGE[1] / span * NR])
+    keys, who = [], []
+    for other in np.ndindex(2, 2, 2):
+        other = np.array(other)[:, None]
+        q = level + other * np.where(x >= level, 1, -1)
+        ok = (near | (other == 0)).all(0) & (np.abs(q[:2]) <= FQ).all(0) & (q[2] >= 0) & (q[2] < NR)
+        keys.append((((q[0] + FQ) * (2 * FQ + 1) + q[1] + FQ) * NR + q[2])[ok])
+        who.append(np.flatnonzero(ok))
+    return (t[a], k[a], span, g[b] - g[a], g[c] - g[a]), np.concatenate(keys), np.concatenate(who)
+
+
+def _spread(lo, n):
+    """n[i] whole numbers from lo[i] on, for every i: which i, and the number."""
+    i = np.repeat(np.arange(len(n)), n)
+    return i, lo[i] + np.arange(len(i)) - np.repeat(np.cumsum(n) - n, n)
+
+
+def _hits_along(index, trip, key, who, line):
+    """Entries with the query's keys that also fit along the line: which triplet, which entry, pitch shift and log speed in
+    bins, and how far off, in bins, the length of this triplet may be."""
+    tq, kq, sq, g1, g2 = trip
+    blur = BLUR[0] + B * np.log2(1 + BLUR[1] / sq)
+    x, order = index.along(line)
+    at, w = key * WIDE + ALONG[line](kq, sq)[who], BLUR[0] if line == "tempo" else blur[who]
+    lo = np.searchsorted(x, at - w)
+    i, j = _spread(lo, np.searchsorted(x, at + w, "right") - lo)
+    qi, ei = who[i], order[j]
+    ok = (np.abs(g1[qi] - index.g1[ei]) <= STEP_TOL) & (np.abs(g2[qi] - index.g2[ei]) <= STEP_TOL) & (index.track[ei] != index.hide)
+    qi, ei = qi[ok], ei[ok]
+    m, e = kq[qi] - index.ka[ei], B * np.log2(index.span[ei] / sq[qi])
+    ok = (np.abs(m) <= M_MAX) & (np.abs(e) <= B * LA_MAX / math.log(2))
+    return tuple(v[ok] for v in (qi, ei, m, e, blur[qi]))
+
+
+def _cells(index, h, kind, tq, middle):
+    """The cells that each hit votes for: which hit, the edit as a step on the grid, and where in the track the middle of
+    the query then lies, in cells. The place is computed with the speed of the cell. The hit's own speed is blurred by the
+    room. Last the speed of each cell."""
+    qi, ei, m, e, blur = h
+    step, width = GRID[kind]
+    x, w = {"as it is": (e, blur), "tempo": (e, blur)}.get(kind, (m, BLUR[0]))
+    if kind == "as it is":
+        i = np.flatnonzero(np.abs(x) <= w)
+        cell = np.zeros(len(i), int)
+    else:
+        lo = np.ceil((x - w) / step).astype(int)
+        i, cell = _spread(lo, np.maximum(np.floor((x + w) / step).astype(int) - lo + 1, 0))
+    speed = 2.0 ** (cell * step / B) if kind in ("speed", "tempo") else np.ones(len(i))
+    return i, cell, (index.ta[ei[i]] + speed * (middle - tq[qi[i]])) / width, speed
+
+
+def _fullest(track, cell, at, qi):
+    """Votes per track, edit and place. Places on two grids half a cell apart, each triplet of the query counts once per
+    cell. Returns cell codes, votes and the grid (0 or 1). The code holds 18 bits of track, 7 of edit and 18 of place."""
+    out = []
+    for g in (0, 1):
+        place = np.clip(np.floor(at + g / 2).astype(np.int64) + (1 << 12), 0, (1 << 18) - 1)
+        x = np.sort((((track << 7 | (cell + 64)) << 18) | place) << 20 | qi)
+        x = x[np.r_[True, x[1:] != x[:-1]][:len(x)]] >> 20
+        first = np.flatnonzero(np.r_[True, x[1:] != x[:-1]][:len(x)])
+        out.append((x[first], np.diff(np.r_[first, len(x)]), np.full(len(first), g)))
+    return tuple(np.concatenate(v) for v in zip(*out))
+
+
+def _lines(index, h, kind, tq, middle):
+    """Up to LINES lines from the hits h on one track, the fullest cell first."""
+    lines = []
+    while len(lines) < LINES and len(h[0]):
+        i, cell, at, speed = _cells(index, h, kind, tq, middle)
+        code, votes, grid = _fullest(np.zeros(len(i), np.int64), cell, at, h[0][i])
+        if not len(votes) or votes.max() < (FEW if lines else 3):
+            break
+        b = votes.argmax()
+        mine = (cell == (code[b] >> 18) - 64) & (np.floor(at + grid[b] / 2).astype(np.int64) == (code[b] & (1 << 18) - 1) - (1 << 12))
+        box = np.unique(i[mine])
+        w = {"m0": float(np.median(h[2][box])), **_receipt(index, h, box, tq, math.log(speed[mine][0]))}
+        lines.append(w)
+        off = (np.abs(h[2] - w["m0"]) > 1) | (np.abs(index.ta[h[1]] - (w["speed"] * tq[h[0]] + w["ref_start"])) > TOL[2])
+        off[box] = False
+        h = tuple(v[off] for v in h)
+    return lines
+
+
+def _margin(c):
+    """Peaks lined up beyond what FOUND asks for."""
+    return (c["coverage"] - FOUND[1]) * c["inside"] - FOUND[0] if c["inside"] >= INSIDE else -math.inf
+
+
+def _joint(c, crowd, bar=BAR):
+    """v7's margin. Two things count: the peaks that line up, and how far the track's votes stand out from the crowd, the
+    votes of the 20th track. A query that repeats itself gets votes from many tracks. FOUND[0] peaks must line up anyway."""
+    return _margin(c) + LEAD * math.log2(c["score"] / crowd) - bar if c["coverage"] * c["inside"] >= FOUND[0] else -math.inf
 
 
 def _news(t, k):
@@ -341,9 +519,6 @@ def _line_up(index, hit, tq, p, c, count=True):
     inside    query peaks that fall within the track,
     pieces    the lines that explain the query: more than one after a cut, a
               loop or a speed ramp."""
-    t, k, g = p
-    c.update(coverage=0.0, strict=0.0, inside=0, pieces=[])
-    P = index.peaks[c["track"]]
     mine = index.track[hit[1]] == c["track"]
     hit = tuple(v[mine] for v in hit)
     lines = []
@@ -356,18 +531,26 @@ def _line_up(index, hit, tq, p, c, count=True):
             break
         lines.append(w)
         hit = tuple(v[~on] for v in hit)
+    return _cover(index, p, c, lines, count, SWITCH)
+
+
+def _cover(index, p, c, lines, count, cost):
+    """The second half of _line_up(). cost: covered peaks that each change of line costs."""
+    t, k, g = p
+    c.update(coverage=0.0, strict=0.0, inside=0, pieces=[])
+    P = index.peaks[c["track"]]
     if not lines:
         return c
     tr = np.array([w["speed"] * t + w["ref_start"] for w in lines])
     ref = np.array([_match(P, x, k - w["m0"]) for x, w in zip(tr, lines)])
-    path, at = _path(ref >= 0, SWITCH), np.arange(len(t))
+    path, at = _path(ref >= 0, cost), np.arange(len(t))
     ref, tr = ref[path, at], tr[path, at]
     on, cuts = ref >= 0, np.flatnonzero(np.diff(path)) + 1
     c["inside"] = int(((tr >= P[0, 0]) & (tr <= P[-1, 0]) & count).sum())
     fits = np.zeros(len(t), bool)
     fits[on] = np.abs(_level_error(k[on], g[on] - P[ref[on], 2])) <= LEVEL_TOL
     for name, n in (("coverage", (on & count).sum()), ("strict", (fits & count).sum())):
-        c[name] = float(max(n - SWITCH * len(cuts), 0) / max(c["inside"], 1))
+        c[name] = float(max(n - cost * len(cuts), 0) / max(c["inside"], 1))
     c["pieces"] = [{"start": float(t[a]), "end": float(t[b - 1]), **{f: lines[path[a]][f] for f in ("speed", "semitones", "ref_start")}}
                    for a, b in zip(np.r_[0, cuts], np.r_[cuts, len(t)])]
     return c
@@ -434,7 +617,7 @@ def _coverage(index, c, t, k):
     return float(np.mean(_match(P, tr[inside], k[inside] - c["m0"]) >= 0))
 
 
-def _vote(index, hit, tq, top):
+def _vote(index, hit, tq, top, block=None):
     qi, ei, m, la, c = hit
     if len(qi) == 0:
         return []
@@ -447,7 +630,11 @@ def _vote(index, hit, tq, top):
     starts = np.flatnonzero(np.r_[True, sc[1:] != sc[:-1]])
     cnt = np.diff(np.r_[starts, len(sc)])
     best = {}
-    for cell in np.argsort(-cnt, kind="stable")[: 4 * top]:
+    full = np.argsort(-cnt, kind="stable")
+    if block:
+        part = (sc[starts[full]] >> 38) // block
+        full = full[np.sort(np.concatenate([np.flatnonzero(part == b)[: 4 * top] for b in np.unique(part)]))]
+    for cell in full if block else full[: 4 * top]:
         h = order[starts[cell]: starts[cell] + cnt[cell]]
         r = int(tr[h[0]])
         m0, la0, c0 = np.median(m[h]), np.median(la[h]), np.median(c[h])

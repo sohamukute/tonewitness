@@ -1,0 +1,96 @@
+v4's part against F11's stored answers: 20810 of 25276 line-ups the same
+phone                 v7 right 388 of 399 (97.2%, at least 95.5%); v4 372 (93.2%); gain +4.0% (+2.3% to +5.8%), only v7 17, only v4 1; certified 18
+    speed              200: v7 96.5%, v4 93.0%
+    tempo              100: v7 100.0%, v4 95.0%
+    pitch               99: v7 96.0%, v4 91.9%
+clean                 v7 right 395 of 399 (99.0%, at least 97.7%); v4 396 (99.2%); gain -0.3% (-1.3% to +0.8%), only v7 2, only v4 3; certified 391
+    speed              200: v7 99.0%, v4 99.5%
+    tempo              100: v7 100.0%, v4 100.0%
+    pitch               99: v7 98.0%, v4 98.0%
+time                  v7 right 158 of 200 (79.0%, at least 73.7%); v4 132 (66.0%); gain +13.0% (+9.0% to +17.0%), only v7 26, only v4 0; certified 1
+    cut                 29: v7 100.0%, v4 86.2%
+    loop 2 s            29: v7 48.3%, v4 27.6%
+    loop 4 s            29: v7 89.7%, v4 79.3%
+    shuffle 1 s         29: v7 86.2%, v4 75.9%
+    stutter 0.5 s       28: v7 46.4%, v4 28.6%
+    ramp 5%             28: v7 92.9%, v4 82.1%
+    ramp 10%            28: v7 89.3%, v4 82.1%
+hard                  v7 right 189 of 199 (95.0%, at least 91.6%); v4 173 (86.9%); gain +8.0% (+5.0% to +11.6%), only v7 16, only v4 0; certified 12
+    speech 0 dB         67: v7 89.6%, v4 77.6%
+    reverb 2 s          66: v7 95.5%, v4 90.9%
+    slowed + reverb     66: v7 100.0%, v4 92.4%
+phone, hard and time  v7 right 735 of 798 (92.1%, at least 90.4%); v4 677 (84.8%); gain +7.3% (+5.8% to +8.9%), only v7 59, only v4 1; certified 31
+F7's unused queries: 226 of 1249 are of clips that a tuning set holds with another excerpt or edit
+F7's unused queries: v7 right 1243 of 1249 (99.5%, at least 99.1%)
+without music: 0 of 300 new ones and 0 of 100 of F11's named
+F11, own track hidden: another track named 21 times, wrong (no shared sound) 1 from 1 clips, wrong certificates 0
+F11, own track in the index: another track named 9 times, wrong (no shared sound) 0 from 0 clips, wrong certificates 0
+F7, own track hidden: another track named 31 times, wrong (no shared sound) 2 from 2 clips, wrong certificates 0
+F7, own track in the index: another track named 4 times, wrong (no shared sound) 0 from 0 clips, wrong certificates 0
+junk, own track hidden: another track named 0 times, wrong (no shared sound) 0 from 0 clips, wrong certificates 0
+junk, own track in the index: another track named 0 times, wrong (no shared sound) 0 from 0 clips, wrong certificates 0
+   WRONG  F7 f7rest pitch 2 hidden 6th Sense, D'Evils 2008 Instrumental     {Ta [011771] -> Talib Kweli, D'Evils 2008 [011803], margin 34.2, pitch, votes 126 against 7, coverage 0.23 of 182, strict 0.13, shares 0.03
+   WRONG  F11 f11 clean speed 1.0 hidden Michael Chapman, Sometimes [003906] -> Michael Chapman, Sometimes [003904], margin 6.1, pitch, votes 19 against 9, coverage 0.20 of 205, strict 0.03, shares 0.00
+   WRONG  F7 f7rest speed 0.95 hidden Infinite Livez, R yeah (A Smile for Timbuctu [069827] -> Infinite Livez, R yeah (Stade remix) [069825], margin 1.6, speed, votes 39 against 6, coverage 0.11 of 190, strict 0.05, shares 0.00
+   shares F7 f7rest speed 1.1 hidden Justice Yeldham, March Of The Bodypumpers [057371] -> Justice Yeldham, March Of The Bodypumpers [072149], margin 168.8, any, votes 494 against 5, coverage 0.68 of 232, strict 0.67, shares 1.00
+   shares F11 f11 clean speed 1.3 hidden Cheese N Pot-C, Funky Motion (Clean Version) [130170] -> Cheese N Pot-C, Funky Motion [130650], margin 163.7, speed, votes 570 against 6, coverage 0.74 of 209, strict 0.72, shares 1.00, CERTIFIED
+   shares F11 f11 clean speed 1.3 own in Cheese N Pot-C, Funky Motion (Clean Version) [130170] -> Cheese N Pot-C, Funky Motion [130650], margin 163.7, speed, votes 570 against 6, coverage 0.74 of 209, strict 0.72, shares 1.00
+   shares F7 f7rest speed 1.15 hidden Donnie Ozone, Mind On The Music (Fender Mix) [144741] -> Donnie Ozone, Mind On The Music (Featuring P [144740], margin 160.8, any, votes 494 against 6, coverage 0.71 of 211, strict 0.68, shares 0.90
+   shares F7 f7rest speed 1.05 hidden Mported Flows, Sad But True (Non-Album Track [091319] -> Regenerated Headpiece, Sad But True (Featuri [146689], margin 154.8, any, votes 509 against 5, coverage 0.65 of 216, strict 0.58, shares 0.93
+   shares F7 f7rest speed+mp3 1.0 hidden SPCZ, Legend [133016] -> SPCZ, Legend [120470], margin 154.3, as it is, votes 1031 against 5, coverage 0.73 of 182, strict 0.73, shares 1.00
+   shares F7 f7rest speed+mp3 1.0 own in SPCZ, Legend [133016] -> SPCZ, Legend [120470], margin 154.3, as it is, votes 1031 against 5, coverage 0.73 of 182, strict 0.73, shares 1.00
+   shares F11 f11 clean speed 1.0 hidden Squire Tuck, Squire Tuck - Old Fashioned Lul [115294] -> Squire Tuck, Old Fashioned Lullaby [114212], margin 131.7, as it is, votes 1012 against 6, coverage 0.71 of 155, strict 0.71, shares 1.00, CERTIFIED
+   shares F11 f11 clean speed 1.0 own in Squire Tuck, Squire Tuck - Old Fashioned Lul [115294] -> Squire Tuck, Old Fashioned Lullaby [114212], margin 131.7, as it is, votes 1012 against 6, coverage 0.71 of 155, strict 0.71, shares 1.00
+   shares F7 f7rest speed 1.2 hidden Phemale, DREEMER [056460] -> Phemale, Dreemer [059449], margin 131.6, any, votes 248 against 5, coverage 0.73 of 165, strict 0.73, shares 0.97
+   shares F7 f7rest speed 1.2 own in Phemale, DREEMER [056460] -> Phemale, Dreemer [059449], margin 131.6, any, votes 248 against 5, coverage 0.73 of 165, strict 0.73, shares 0.97
+   shares F7 f7rest speed 1.0 hidden Blue Dot Sessions, Micro [125821] -> Blue Dot Sessions, Micro [114235], margin 126.0, as it is, votes 940 against 5, coverage 0.63 of 164, strict 0.58, shares 1.00
+   shares F7 f7rest speed 1.0 own in Blue Dot Sessions, Micro [125821] -> Blue Dot Sessions, Micro [114235], margin 126.0, as it is, votes 940 against 5, coverage 0.63 of 164, strict 0.58, shares 1.00
+   shares F7 f7rest speed 1.15 hidden Cheese N Pot-C, The Raps Well (Clean Album V [131426] -> Cheese N Pot-C, The Raps Well (Album Version [131425], margin 116.9, any, votes 179 against 6, coverage 0.55 of 213, strict 0.52, shares 0.68
+   shares F11 f11 clean pitch 2 hidden Lee Rosevere, Illuminations [084198] -> Lee Rosevere, Illuminations (radio edit) [084202], margin 109.5, any, votes 159 against 5, coverage 0.60 of 174, strict 0.57, shares 0.96, CERTIFIED
+   shares F7 f7rest pitch 4 hidden (tuned clip) Lee Rosevere, Illuminations (radio edit) [084202] -> Lee Rosevere, Illuminations [084198], margin 109.0, pitch, votes 380 against 11, coverage 0.60 of 179, strict 0.52, shares 0.96
+   shares F11 f11 phone speed 1.3 hidden Cheese N Pot-C, Funky Motion (Clean Version) [130170] -> Cheese N Pot-C, Funky Motion [130650], margin 107.4, speed, votes 259 against 7, coverage 0.53 of 203, strict 0.33, shares 1.00, CERTIFIED
+   shares F11 f11 phone speed 1.3 own in Cheese N Pot-C, Funky Motion (Clean Version) [130170] -> Cheese N Pot-C, Funky Motion [130650], margin 107.4, speed, votes 259 against 7, coverage 0.53 of 203, strict 0.33, shares 1.00, CERTIFIED
+   shares F11 f11 hard reverb 2 s None hidden Cheese N Pot-C, Funky Motion (Clean Version) [130170] -> Cheese N Pot-C, Funky Motion [130650], margin 95.4, as it is, votes 205 against 5, coverage 0.48 of 195, strict 0.37, shares 1.00, CERTIFIED
+   shares F11 f11 hard reverb 2 s None own in Cheese N Pot-C, Funky Motion (Clean Version) [130170] -> Cheese N Pot-C, Funky Motion [130650], margin 95.4, as it is, votes 205 against 5, coverage 0.48 of 195, strict 0.37, shares 1.00, CERTIFIED
+   shares F7 f7rest speed 1.2 hidden The Impossebulls, Volume (Video Edit) [110775] -> The Impossebulls, Volume (Mad Apples Remix) [110777], margin 95.0, any, votes 112 against 5, coverage 0.47 of 209, strict 0.38, shares 0.57
+   shares F7 f7rest tempo 1.2 hidden Moon Veil, Ivory [093521] -> Moon Veil, Slow Moving [093520], margin 92.8, tempo, votes 334 against 13, coverage 0.54 of 177, strict 0.44, shares 0.79
+   shares F7 f7rest tempo 1.2 hidden Garmisch, And Now We Stand Against The Wall [086116] -> Garmisch, And Now We Stand Against The Wall [085598], margin 92.0, tempo, votes 317 against 12, coverage 0.61 of 148, strict 0.55, shares 0.97
+   shares F7 f7rest tempo 1.2 own in Garmisch, And Now We Stand Against The Wall [086116] -> Garmisch, And Now We Stand Against The Wall [085598], margin 92.0, tempo, votes 317 against 12, coverage 0.61 of 148, strict 0.55, shares 0.97
+   shares F7 f7rest speed 0.8 hidden C-Doc, Dubb Machine [071692] -> C-Doc, Drumm Machine (12 Inch Mixx) (Featuri [071690], margin 91.7, any, votes 209 against 6, coverage 0.44 of 203, strict 0.41, shares 0.62
+   shares F7 f7rest speed 1.02 hidden Josh Woodward, The Raven and the Swan [088860] -> Josh Woodward, The Raven and the Swan (No Vo [088874], margin 87.7, any, votes 97 against 5, coverage 0.49 of 185, strict 0.46, shares 1.00
+   shares F7 f7rest speed 0.9 hidden Garmisch, U Fine [012179] -> Garmisch, U Fine [035184], margin 85.6, any, votes 205 against 6, coverage 0.43 of 192, strict 0.30, shares 0.54
+   shares F7 f7rest speed 1.05 hidden Papascandy, Dubadont (chalart58 remix) [110452] -> Papascandy, Demmadont [110448], margin 83.6, speed, votes 250 against 7, coverage 0.43 of 197, strict 0.25, shares 0.90
+   shares F7 f7rest pitch 4 hidden (tuned clip) Eric Skiff, Come and Find Me - B mix [047076] -> Eric Skiff, Come and Find Me [047072], margin 80.3, any, votes 98 against 5, coverage 0.48 of 170, strict 0.35, shares 0.93
+   shares F11 f11 clean pitch 4 hidden Mastermind XS, Sunny Day [055236] -> Mastermind XS, Sunny Day (Vocal Version) [054443], margin 72.8, pitch, votes 304 against 8, coverage 0.43 of 162, strict 0.31, shares 1.00, CERTIFIED
+   shares F11 f11 clean pitch 4 own in Mastermind XS, Sunny Day [055236] -> Mastermind XS, Sunny Day (Vocal Version) [054443], margin 72.8, pitch, votes 304 against 8, coverage 0.43 of 162, strict 0.31, shares 1.00
+   shares F11 f11 phone pitch 2 hidden Lee Rosevere, Illuminations [084198] -> Lee Rosevere, Illuminations (radio edit) [084202], margin 70.2, pitch, votes 202 against 10, coverage 0.43 of 175, strict 0.27, shares 0.96
+   shares F11 f11 phone pitch 2 own in Lee Rosevere, Illuminations [084198] -> Lee Rosevere, Illuminations (radio edit) [084202], margin 70.2, pitch, votes 202 against 10, coverage 0.43 of 175, strict 0.27, shares 0.96
+   shares F11 f11 phone speed 1.0 hidden Squire Tuck, Squire Tuck - Old Fashioned Lul [115294] -> Squire Tuck, Old Fashioned Lullaby [114212], margin 66.6, as it is, votes 181 against 7, coverage 0.50 of 129, strict 0.12, shares 1.00
+   shares F7 f7rest speed 1.1 hidden SPCZ, Sphere [133026] -> SPCZ, Sphere [120471], margin 65.0, speed, votes 251 against 13, coverage 0.45 of 152, strict 0.34, shares 0.54
+   shares F7 f7rest speed+phone 1.14 hidden Josh Woodward, Omaha (No Vocals) [088871] -> Josh Woodward, Omaha [088867], margin 64.7, speed, votes 275 against 8, coverage 0.37 of 171, strict 0.32, shares 1.00
+   shares F7 f7rest speed 1.3 hidden Garmisch, And Now We Stand Against The Wall  [086119] -> Garmisch, And Now We Stand Against The Wall [085598], margin 57.1, speed, votes 177 against 10, coverage 0.37 of 171, strict 0.30, shares 0.90
+   shares F7 f7rest speed+phone 1.0 hidden Josh Woodward, But It Did [088868] -> Josh Woodward, But It Did (No Vocals) [088875], margin 56.5, as it is, votes 160 against 7, coverage 0.36 of 166, strict 0.34, shares 1.00
+   shares F7 f7rest speed 1.4 hidden (tuned clip) Maxwell Powers, When You Came They Were Clap [145705] -> Maxwell Powers, When you came they were clap [144941], margin 56.4, speed, votes 64 against 7, coverage 0.36 of 201, strict 0.27, shares 0.71
+   shares F7 f7rest tempo 0.9 hidden Josh Woodward, Methylchloroisothiazolinone [088854] -> Josh Woodward, Methylchloroisothiazolinone [013325], margin 55.0, tempo, votes 156 against 8, coverage 0.31 of 203, strict 0.18, shares 0.64
+   shares F7 f7rest speed 1.25 hidden Ryan Cullinane, Hots For Brooklyn [148121] -> Ryan Cullinane, Hots For Brooklyn Instrument [148120], margin 50.5, any, votes 39 against 5, coverage 0.36 of 172, strict 0.30, shares 0.93
+   shares F7 f7rest speed 1.02 hidden Ryan Cullinane, The People Instrumental [148130] -> Ryan Cullinane, The People [148131], margin 47.1, any, votes 161 against 5, coverage 0.28 of 140, strict 0.22, shares 0.93
+   shares F11 f11 phone pitch 4 hidden Mastermind XS, Sunny Day [055236] -> Mastermind XS, Sunny Day (Vocal Version) [054443], margin 46.4, pitch, votes 141 against 8, coverage 0.32 of 157, strict 0.22, shares 1.00
+   shares F11 f11 phone pitch 4 own in Mastermind XS, Sunny Day [055236] -> Mastermind XS, Sunny Day (Vocal Version) [054443], margin 46.4, pitch, votes 141 against 8, coverage 0.32 of 157, strict 0.22, shares 1.00
+   shares F11 f11 clean speed 1.3 hidden Josh Woodward, Gallows Hill [088863] -> Josh Woodward, Gallows Hill (No Vocals) [088869], margin 42.2, speed, votes 125 against 8, coverage 0.27 of 195, strict 0.23, shares 1.00
+   shares F11 f11 time loop 4 s None hidden C-Doc, Drumm Machine (12 Inch Mixx) (Featuri [071690] -> C-Doc, Dubb Machine [071692], margin 34.3, as it is, votes 34 against 5, coverage 0.28 of 188, strict 0.09, shares 0.62
+   shares F11 f11 clean pitch 4 hidden Josh Woodward, Stickybee [088846] -> Josh Woodward, Stickybee (No Vocals) [088879], margin 34.3, any, votes 27 against 5, coverage 0.27 of 192, strict 0.20, shares 1.00
+   shares F7 f7rest speed 0.95 hidden C-Doc, Milk O' Magnesia [071691] -> C-Doc, Milk O' Magnesia (Instrumental) [071695], margin 31.2, speed, votes 89 against 7, coverage 0.22 of 201, strict 0.20, shares 0.79
+   shares F7 f7rest speed 1.25 hidden Tha Silent Partner, Green Bags (Featuring Ma [094468] -> Tha Silent Partner, Green Bags (Instrumental [096657], margin 27.7, any, votes 37 against 6, coverage 0.22 of 213, strict 0.20, shares 0.97
+   shares F11 f11 clean pitch 2 hidden The Impossebulls, Bad Cop (Instrumental) [140620] -> The Impossebulls, Bad Cop [142361], margin 24.6, any, votes 76 against 6, coverage 0.21 of 117, strict 0.15, shares 0.55
+   shares F11 f11 hard slowed + reverb 0.85 hidden Mastermind XS, Sunny Day [055236] -> Mastermind XS, Sunny day (instrumental) [038353], margin 21.8, speed, votes 59 against 9, coverage 0.23 of 169, strict 0.12, shares 1.00
+   shares F7 f7rest pitch 2 hidden Phoniandflore, Melodica Time (Original Prod) [064407] -> Shan-A-Shan, Melodica Time (Cut Session) [064408], margin 15.0, any, votes 36 against 5, coverage 0.17 of 138, strict 0.04, shares 0.45
+   shares F11 f11 hard reverb 2 s None hidden Josh Woodward, Gallows Hill [088863] -> Josh Woodward, Gallows Hill (No Vocals) [088869], margin 14.3, as it is, votes 62 against 6, coverage 0.15 of 187, strict 0.07, shares 1.00
+   shares F7 f7rest speed 1.1 hidden (tuned clip) Jarrod Fowler, Preface [006684] -> Jarrod Fowler, Different Strokes for Differe [006679], margin 12.8, speed, votes 30 against 6, coverage 0.17 of 228, strict 0.11, shares 0.97
+   shares F11 f11 hard speech 0 dB None hidden Lee Rosevere, Illuminations [084198] -> Lee Rosevere, Illuminations (radio edit) [084202], margin 6.7, as it is, votes 22 against 5, coverage 0.16 of 204, strict 0.14, shares 0.96
+   shares F11 f11 hard speech 0 dB None own in Lee Rosevere, Illuminations [084198] -> Lee Rosevere, Illuminations (radio edit) [084202], margin 6.7, as it is, votes 22 against 5, coverage 0.16 of 204, strict 0.14, shares 0.96
+   shares F11 f11 phone speed 1.3 hidden Josh Woodward, Gallows Hill [088863] -> Josh Woodward, Gallows Hill (No Vocals) [088869], margin 6.5, speed, votes 43 against 8, coverage 0.15 of 189, strict 0.06, shares 1.00
+   shares F7 f7rest speed+mp3 1.14 hidden Tha Silent Partner, Green Bags (Instrumental [096657] -> Tha Silent Partner, Green Bags (Featuring Ma [094468], margin 5.8, any, votes 15 against 7, coverage 0.20 of 150, strict 0.19, shares 0.97
+   shares F11 f11 clean tempo 0.9 hidden Liam Stewart, Ignored (Acapella) [073469] -> Liam Stewart, Ignored (Album Version) [073465], margin 4.9, tempo, votes 37 against 9, coverage 0.18 of 134, strict 0.10, shares 0.25
+   shares F11 f11 phone pitch 2 hidden The Impossebulls, Bad Cop (Instrumental) [140620] -> The Impossebulls, Bad Cop [142361], margin 4.3, any, votes 21 against 7, coverage 0.18 of 124, strict 0.10, shares 0.55
+   shares F11 f11 time ramp 5% None hidden Squire Tuck, Squire Tuck - Old Fashioned Lul [115294] -> Squire Tuck, Old Fashioned Lullaby [114212], margin 3.7, speed, votes 41 against 11, coverage 0.17 of 155, strict 0.08, shares 1.00
+   shares F11 f11 time ramp 5% None own in Squire Tuck, Squire Tuck - Old Fashioned Lul [115294] -> Squire Tuck, Old Fashioned Lullaby [114212], margin 3.7, speed, votes 41 against 11, coverage 0.17 of 155, strict 0.08, shares 1.00
