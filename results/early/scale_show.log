@@ -1,0 +1,76 @@
+7490 clips; 383 pairs with 10+ votes and 279 pairs with one artist and title checked by waveform: 42 copies, 78 clips have one (1.04%)
+  copy 1.000: 045102 Rolemusic, Yellow Dust | 051785 Rolemusic, Yellow Dust
+  copy 1.000: 144938 Maxwell Powers, Godspeed | 145707 Maxwell Powers, Godspeed
+  copy 1.000: 114236 Blue Dot Sessions, Master | 125820 Blue Dot Sessions, Master
+  copy 1.000: 120470 SPCZ, Legend | 133016 SPCZ, Legend
+  copy 1.000: 057371 Justice Yeldham, March Of The Bodypumpers | 072149 Justice Yeldham, March Of The Bodypumpers
+  copy 1.000: 114222 Squire Tuck, Ukulele Blues | 115292 Squire Tuck, Squire Tuck - Ukulele Blues
+  copy 1.000: 074348 Marco Trovatello, Be Sweet | 086761 Marco Trovatello, Be Sweet
+  copy 1.000: 144933 Maxwell Powers, Saturday | 145702 Maxwell Powers, Saturday
+  copy 1.000: 114223 Squire Tuck, Ukulele Rising | 115290 Squire Tuck, Squire Tuck - Ukulele Rising
+  copy 1.000: 114235 Blue Dot Sessions, Micro | 125821 Blue Dot Sessions, Micro
+  copy 1.000: 040541 uiutna, kiss of halloween | 040542 uiutna, kiss of halloween instrumental
+  copy 1.000: 070301 Morsa, Belly Button | 073763 Morsa, Belly Button
+
+certified pairs that are not copies:
+  version: 012179 Garmisch, U Fine -> 035184 Garmisch, U Fine | speed 0.9 | votes 138, strict 0.3, coverage 0.444, waveform 0.36
+  version: 136276 David Mumford, Night Without Sleep (Instrumental) -> 122358 David Mumford, Night Without Sleep | tempo 0.9 | votes 82, strict 0.348, coverage 0.408, waveform 0.89
+  version: 131425 Cheese N Pot-C, The Raps Well (Album Version Acapella) -> 131426 Cheese N Pot-C, The Raps Well (Clean Album Version) | pitch -2 | votes 37, strict 0.316, coverage 0.368, waveform 0.50
+  version: 088860 Josh Woodward, The Raven and the Swan -> 088874 Josh Woodward, The Raven and the Swan (No Vocals) | speed 1.02 | votes 128, strict 0.456, coverage 0.472, waveform 0.78
+  version: 110775 The Impossebulls, Volume (Video Edit) -> 110777 The Impossebulls, Volume (Mad Apples Remix) | speed 1.2 | votes 54, strict 0.356, coverage 0.444, waveform 0.15
+  version: 122358 David Mumford, Night Without Sleep -> 136276 David Mumford, Night Without Sleep (Instrumental) | speed 1.122 | votes 263, strict 0.556, coverage 0.576, waveform 0.89
+  version: 136466 C-Doc, Underground Press featuring Timezone LaFontaine (OG Mixx) -> 137899 C-Doc, Underground Press featuring Timezone LaFontaine | speed 1.1 | votes 157, strict 0.408, coverage 0.424, waveform 0.20
+  version: 129683 Derek Clegg, Child of the 70's -> 126747 Derek Clegg, Child of the 70's | speed+phone 1.14 | votes 106, strict 0.46, coverage 0.584, waveform 0.66
+  version: 137899 C-Doc, Underground Press featuring Timezone LaFontaine -> 136466 C-Doc, Underground Press featuring Timezone LaFontaine (OG Mixx) | speed+mp3 1.14 | votes 36, strict 0.381, coverage 0.423, waveform 0.20
+  other artist: 091319 Mported Flows, Sad But True (Non-Album Track) -> 146689 Regenerated Headpiece, Sad But True (Featuring Mported Flows) | speed 1.05 | votes 276, strict 0.576, coverage 0.644, waveform 0.58
+  version: 085308 Garmisch, They Seem To Be Intelligent (Tastes So Intelligent Mixx) -> 085311 Garmisch, They Seem To Be Intelligent (Tastes So Intelligenstrumental) | speed 0.95 | votes 46, strict 0.308, coverage 0.34, waveform 0.73
+  version: 088872 Josh Woodward, I Want to Destroy Something Beautiful (No Vocals) -> 023371 Josh Woodward, I Want To Destroy Something Beautiful | speed 1.25 | votes 122, strict 0.456, coverage 0.484, waveform 0.38
+  version: 144740 Donnie Ozone, Mind On The Music (Featuring Pot-C) -> 144741 Donnie Ozone, Mind On The Music (Fender Mix) (Featuring Pot-C & SKOL) | speed 0.9 | votes 181, strict 0.5, coverage 0.54, waveform 0.67
+  version: 075425 Kellee Maize, Eleven 11 Remix -> 075399 Kellee Maize, Eleven 11 | speed 1.0 | votes 83, strict 0.352, coverage 0.46, waveform 0.16
+  version: 069830 The Honorable Sleaze, Higher (Instrumental) -> 067784 The Honorable Sleaze, Higher | speed 1.05 | votes 28, strict 0.304, coverage 0.388, waveform 0.83
+  version: 148130 Ryan Cullinane, The People Instrumental -> 148131 Ryan Cullinane, The People | speed 1.02 | votes 76, strict 0.328, coverage 0.38, waveform 0.77
+  version: 035184 Garmisch, U Fine -> 012179 Garmisch, U Fine | measured None | votes 120, strict 0.308, coverage 0.496, waveform 0.36
+  version: 120471 SPCZ, Sphere -> 133026 SPCZ, Sphere | speed 1.02 | votes 151, strict 0.352, coverage 0.492, waveform 0.56
+  version: 145707 Maxwell Powers, Godspeed -> 145711 Maxwell Powers, Godspeed (Dantheman Stuck In Time Remix) | speed+mp3 1.0 | votes 150, strict 0.508, coverage 0.604, waveform 0.04
+  other artist: 071158 C-Doc, (Story) Telling (Featuring Marcus J Gilligan) -> 108846 The Impossebulls, Story (Telling) | speed+phone 1.0 | votes 83, strict 0.408, coverage 0.44, waveform 0.33
+  version: 126747 Derek Clegg, Child of the 70's -> 129683 Derek Clegg, Child of the 70's | speed+phone 1.14 | votes 74, strict 0.452, coverage 0.564, waveform 0.66
+  version: 145711 Maxwell Powers, Godspeed (Dantheman Stuck In Time Remix) -> 145707 Maxwell Powers, Godspeed | speed 1.0 | votes 93, strict 0.548, coverage 0.696, waveform 0.04
+  version: 145711 Maxwell Powers, Godspeed (Dantheman Stuck In Time Remix) -> 144938 Maxwell Powers, Godspeed | speed 1.0 | votes 93, strict 0.548, coverage 0.696, waveform 0.04
+  version: 147085 Lee Rosevere, A Ukulele For Christmas -> 147086 Lee Rosevere, A Ukulele For Christmas (instrumental) | speed 1.1 | votes 48, strict 0.376, coverage 0.412, waveform 0.82
+  same artist: 047076 Eric Skiff, Come and Find Me - B mix -> 047072 Eric Skiff, Come and Find Me | pitch 4 | votes 45, strict 0.336, coverage 0.448, waveform 0.58
+  same artist: 072785 Tha Silent Partner, Give Her The Length/Give It 2 Her 2times (XXX Version) -> 072789 Tha Silent Partner, Epilogue By Lloyd 'June' Bryan | speed 0.95 | votes 142, strict 0.51, coverage 0.622, waveform 0.69
+  version: 144741 Donnie Ozone, Mind On The Music (Fender Mix) (Featuring Pot-C & SKOL) -> 144740 Donnie Ozone, Mind On The Music (Featuring Pot-C) | speed 1.15 | votes 293, strict 0.64, coverage 0.684, waveform 0.67
+  version: 088856 Josh Woodward, Nincompoop -> 088876 Josh Woodward, Nincompoop (No Vocals) | speed 0.8 | votes 178, strict 0.424, coverage 0.452, waveform 0.80
+  other artist: 146689 Regenerated Headpiece, Sad But True (Featuring Mported Flows) -> 091319 Mported Flows, Sad But True (Non-Album Track) | speed+mp3 1.14 | votes 142, strict 0.524, coverage 0.6, waveform 0.58
+  version: 134509 Donnie Ozone, Get Paid (Mouth Beat Mix) (Featuring DJ Phazer) -> 134510 Donnie Ozone, Get Paid (Full Mix) (Featuring DJ Phazer) | speed 1.25 | votes 161, strict 0.48, coverage 0.628, waveform 0.56
+  version: 013325 Josh Woodward, Methylchloroisothiazolinone -> 088854 Josh Woodward, Methylchloroisothiazolinone | speed+mp3 1.0 | votes 73, strict 0.352, coverage 0.424, waveform 0.54
+  version: 013325 Josh Woodward, Methylchloroisothiazolinone -> 088870 Josh Woodward, Methylchloroisothiazolinone (No Vocals) | speed+mp3 1.0 | votes 57, strict 0.328, coverage 0.412, waveform 0.64
+  version: 098620 KINGS OF THE CITY, Forest of Babylon -> 098618 KINGS OF THE CITY, Forest of Babylon | pitch -2 | votes 137, strict 0.468, coverage 0.536, waveform 0.61
+  same artist: 000211 Ed Askew, In America -> 000212 Ed Askew, When I Arive | speed 0.8 | votes 31, strict 0.412, coverage 0.448, waveform 0.05
+  version: 075399 Kellee Maize, Eleven 11 -> 075425 Kellee Maize, Eleven 11 Remix | speed 1.4 | votes 27, strict 0.328, coverage 0.452, waveform 0.16
+  version: 131426 Cheese N Pot-C, The Raps Well (Clean Album Version) -> 131425 Cheese N Pot-C, The Raps Well (Album Version Acapella) | speed 1.15 | votes 125, strict 0.472, coverage 0.504, waveform 0.50
+  version: 134510 Donnie Ozone, Get Paid (Full Mix) (Featuring DJ Phazer) -> 134509 Donnie Ozone, Get Paid (Mouth Beat Mix) (Featuring DJ Phazer) | speed 1.0 | votes 218, strict 0.44, coverage 0.54, waveform 0.56
+  version: 098618 KINGS OF THE CITY, Forest of Babylon -> 098620 KINGS OF THE CITY, Forest of Babylon | speed+mp3 1.0 | votes 314, strict 0.664, coverage 0.676, waveform 0.61
+  same artist: 000212 Ed Askew, When I Arive -> 000211 Ed Askew, In America | tempo 0.9 | votes 38, strict 0.416, coverage 0.484, waveform 0.05
+  version: 086119 Garmisch, And Now We Stand Against The Wall (Instrumental) -> 086116 Garmisch, And Now We Stand Against The Wall | speed 1.3 | votes 48, strict 0.3, coverage 0.388, waveform 0.87
+  version: 088871 Josh Woodward, Omaha (No Vocals) -> 088867 Josh Woodward, Omaha | speed+phone 1.14 | votes 68, strict 0.368, coverage 0.408, waveform 0.71
+  version: 088875 Josh Woodward, But It Did (No Vocals) -> 088868 Josh Woodward, But It Did | speed 0.8 | votes 35, strict 0.44, coverage 0.44, waveform 0.78
+  other artist: 108846 The Impossebulls, Story (Telling) -> 071158 C-Doc, (Story) Telling (Featuring Marcus J Gilligan) | speed 1.3 | votes 84, strict 0.432, coverage 0.468, waveform 0.33
+  30 pairs. Clips by kind: {'version': 33, 'other artist': 4, 'same artist': 4}
+
+wrong recording certified: 8 of 7412 clean clips (95% bound 0.195%)
+
+index size: best wrong votes p50 p99 p99.9 max | highest strict coverage among wrong tracks with enough votes (copies out)
+    500: 4 8 16 263 | 6 pairs with 20.0+ votes, highest strict 0.56
+   1000: 5 9 59 263 | 11 pairs with 21.0+ votes, highest strict 0.56
+   2000: 5 10 104 263 | 18 pairs with 22.0+ votes, highest strict 0.56
+   4000: 6 12 134 293 | 40 pairs with 23.0+ votes, highest strict 0.64
+   7500: 6 18 159 314 | 67 pairs with 23.9+ votes, highest strict 0.66
+
+right track first 99.95%; certified 99.58% of 7412 (lower bound 99.44%)
+  by edit (first, certified, n): speed 0.8 100% 99% 294; speed 0.9 100% 99% 297; speed 0.95 100% 100% 298; speed 0.98 100% 100% 298; speed 1.0 100% 100% 294; speed 1.02 100% 100% 297; speed 1.05 100% 100% 297; speed 1.1 100% 100% 293; speed 1.122 100% 100% 298; speed 1.15 100% 100% 299; speed 1.2 100% 100% 297; speed 1.25 100% 100% 297; speed 1.3 100% 100% 296; speed 1.4 100% 100% 299; tempo 0.9 100% 99% 296; tempo 1.1 100% 100% 297; tempo 1.2 100% 99% 296; pitch -2 100% 99% 295; pitch 2 100% 99% 295; pitch 4 100% 98% 299; measured  100% 100% 297; speed+mp3 1.0 100% 99% 295; speed+mp3 1.14 100% 100% 296; speed+phone 1.0 100% 100% 298; speed+phone 1.14 100% 99% 294
+  wrong first choices with 10+ votes: 253; tracks behind most of them: [('123986', 8), ('026906', 6), ('141168', 6), ('131385', 5), ('028241', 4)]
+
+real	0m41.386s
+user	5m31.932s
+sys	1m55.452s
