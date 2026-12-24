@@ -1,0 +1,6 @@
+05:08:49
+   0 dB, 100 recordings: first  80.0% (73.0% to 86.0%)  start  76.0% (69.0% to 83.0%)  named  72.0% (65.0% to 79.0%)  v8  31.0% (24.0% to 39.0%)  v8_named  16.0% (10.0% to 22.0%)  pair   2.0% (0.0% to 4.0%)   wrong names []
+  -5 dB, 100 recordings: first  53.0% (45.0% to 61.0%)  start  49.0% (41.0% to 57.0%)  named  48.0% (40.0% to 56.0%)  v8  14.0% (8.0% to 20.0%)  v8_named   4.0% (1.0% to 7.0%)  pair   0.0% (0.0% to 0.0%)   wrong names []
+ -10 dB, 100 recordings: first  27.0% (20.0% to 34.0%)  start  23.0% (16.0% to 30.0%)  named  26.0% (19.0% to 33.0%)  v8   6.0% (2.0% to 10.0%)  v8_named   1.0% (0.0% to 3.0%)  pair   1.0% (0.0% to 3.0%)   wrong names []
+ -15 dB, 100 recordings: first   7.0% (3.0% to 11.0%)  start   6.0% (2.0% to 10.0%)  named   6.0% (2.0% to 10.0%)  v8   1.0% (0.0% to 3.0%)  v8_named   0.0% (0.0% to 0.0%)  pair   1.0% (0.0% to 3.0%)   wrong names []
+v9 less v8 at -5 and -10 dB:  30.0% (23.5% to 36.5%)
