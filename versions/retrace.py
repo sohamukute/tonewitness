@@ -58,6 +58,7 @@ COMMON = 0.8                       # keys with more entries than this per indexe
 STEP_TOL = 9.0                     # dB: v4's MAG_TOL
 TOP = 20                           # tracks to line up with the query
 PERIOD, ROUNDS = (0.08, 3.0), 3    # s: repeats at these periods do not count, one period per round. Forty equal ticks are one piece of evidence
+NEAR, SOUND = 1.0, 1.3             # dB, and what _levels() must reach for the verdict "same sound"
 FOUND = (10, 0.1)                  # peaks that must sit on the track's peaks: 10, and a tenth of all that count
 
 
@@ -300,16 +301,18 @@ def recognise(index, p, dur):
     margin    peaks lined up beyond what FOUND asks for,
     verdict   certified: this recording, or a mix made from it; v3 must say so
               too, since each rule stops wrong answers that the other lets
-              through. found: the same notes at the same times. That is this
-              music, or the same parts played again; the levels do not tell
-              which (a phone in a room blurs them). none."""
+              through. same sound: sound of this recording is in the query. A
+              phone in a room does not hide that, but two songs over one
+              backing track share sound too. found: the same notes at the same
+              times, so this music or the same parts played again. none."""
     sure = [c["track"] for c in identify(index, p, dur)[:1] if c["verdict"] == "certified"]
     tq, _, hit = _hits(index, p, dur, STEP_TOL, ASK, COMMON)
     count = _news(p[0], p[1])
     cands = [_line_up(index, hit, tq, p, c, count) for c in _vote(index, hit, tq, TOP)]
     for c in cands:
         c["margin"] = (c["coverage"] - FOUND[1]) * c["inside"] - FOUND[0] if c["inside"] >= INSIDE else -math.inf
-        c["verdict"] = "none" if c["margin"] < 0 else "certified" if c["strict"] >= STRICT and c["track"] in sure else "found"
+        c["verdict"] = ("none" if c["margin"] < 0 else "certified" if c["strict"] >= STRICT and c["track"] in sure
+                        else "same sound" if c["levels"] >= SOUND else "found")
     return sorted(cands, key=lambda c: (c["verdict"] == "certified", c["margin"]), reverse=True)
 
 
@@ -337,10 +340,11 @@ def _line_up(index, hit, tq, p, c, count=True):
     coverage  share of query peaks that sit on its peaks,
     strict    the same, counting only peaks whose level fits too,
     inside    query peaks that fall within the track,
+    levels    how well the levels of the matched peaks agree, see _levels(),
     pieces    the lines that explain the query: more than one after a cut, a
               loop or a speed ramp."""
     t, k, g = p
-    c.update(coverage=0.0, strict=0.0, inside=0, pieces=[])
+    c.update(coverage=0.0, strict=0.0, inside=0, levels=0.0, pieces=[])
     P = index.peaks[c["track"]]
     mine = index.track[hit[1]] == c["track"]
     hit = tuple(v[mine] for v in hit)
@@ -364,6 +368,7 @@ def _line_up(index, hit, tq, p, c, count=True):
     c["inside"] = int(((tr >= P[0, 0]) & (tr <= P[-1, 0]) & count).sum())
     fits = np.zeros(len(t), bool)
     fits[on] = np.abs(_level_error(k[on], g[on] - P[ref[on], 2])) <= LEVEL_TOL
+    c["levels"] = _levels(P[ref[on], 1], g[on], P[ref[on], 2])
     for name, n in (("coverage", (on & count).sum()), ("strict", (fits & count).sum())):
         c[name] = float(max(n - SWITCH * len(cuts), 0) / max(c["inside"], 1))
     c["pieces"] = [{"start": float(t[a]), "end": float(t[b - 1]), **{f: lines[path[a]][f] for f in ("speed", "semitones", "ref_start")}}
@@ -385,6 +390,29 @@ def _path(on, cost):
     for i in range(n - 1, -1, -1):
         path[i], j = j, back[i, j]
     return path
+
+
+def _levels(k, q, r):
+    """Do the levels q of matched query peaks move like the levels r of the track's peaks at pitch bins k? A room changes each
+    pitch by its own fixed amount, up to 10 dB apart from the next one, so each pitch's mean is taken out first. Returns the sum
+    of two lower 95% bounds, 2 at best: the correlation of what is left, and how often the two sides agree within NEAR dB, as a
+    share of what is possible beyond chance. Chance is what the other matched peaks of the same pitch would give."""
+    h = np.rint(k / 1.5).astype(int)   # half a semitone
+    many = np.bincount(h)[h] > 1 if len(h) else np.zeros(0, bool)
+    h, q, r = h[many], q[many].astype(float), r[many].astype(float)
+    free = len(h) - len(np.unique(h))
+    if free < 8:
+        return 0.0
+    n = np.bincount(h)
+    q, r = (v - (np.bincount(h, v) / np.maximum(n, 1))[h] for v in (q, r))
+    rho = (q @ r) / math.sqrt((q @ q) * (r @ r) + 1e-9)
+    rho = math.tanh(math.atanh(min(rho, 0.9999)) - 1.645 / math.sqrt(free - 2))
+    n = n[h]
+    near = np.mean(np.abs(q - r) * np.sqrt(n / (n - 1)) <= NEAR)
+    others = ((h[:, None] == h) & ~np.eye(len(h), dtype=bool)) / (n - 1)[:, None]
+    chance = ((np.abs(q[:, None] - r) <= NEAR) * others).sum() / len(h)
+    near -= 1.645 * math.sqrt(max(near * (1 - near), 0.02) / free)
+    return float(rho + max((near - chance) / (1 - chance + 1e-3), -1.0))
 
 
 def _level_error(k, d):
