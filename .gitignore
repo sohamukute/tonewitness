@@ -1,0 +1,11 @@
+# songs, recordings and everything made from them: not ours to pass on
+data/*
+!data/README.md
+!data/fetch_*.py
+example/
+
+# made again by the programs
+__pycache__/
+.pytest_cache/
+*.so
+results/f29/f29_peaks_songs_*.pkl
