@@ -30,18 +30,23 @@ def decode(source, most=None):
     """The sound of a file or of bytes: 32 kHz, one channel, -1 to 1; at most `most` seconds."""
     name = "the upload" if isinstance(source, (bytes, bytearray)) else str(source)
     if name != "the upload" and not os.path.isfile(name): raise NoSound(f"{name}: there is no such file")
-    with tempfile.NamedTemporaryFile() as t:
+    with tempfile.NamedTemporaryFile() as t, tempfile.TemporaryFile() as out:
         if name == "the upload": t.write(source); t.flush(); source = t.name
-        p = subprocess.run(["ffmpeg", *SAFE, "-i", os.path.abspath(source), *(["-t", str(most)] if most else []), "-map", "0:a:0", "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"], capture_output=True)
-    x = np.frombuffer(p.stdout[:len(p.stdout) // 4 * 4], np.float32)
+        subprocess.run(["ffmpeg", *SAFE, "-i", os.path.abspath(source), *(["-t", str(most)] if most else []), "-map", "0:a:0", "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"], stdout=out, stderr=subprocess.DEVNULL); out.seek(0); x = np.fromfile(out, np.float32)
     if not len(x): raise NoSound(f"{name}: no sound in it that can be read")
-    return np.nan_to_num(x, posinf=0, neginf=0).clip(-4, 4)
+    np.nan_to_num(x, copy=False, posinf=0, neginf=0); return np.clip(x, -4, 4, out=x)
 
 
 def ready(x):
     """One loudness and one 16-bit step of noise, as in the tests. None if there is nothing to hear."""
     x = np.asarray(x, np.float64); top = np.abs(x).max() if len(x) else 0
     return None if top < 1e-4 or len(x) < SR // 2 else x / top * 20000 + np.random.default_rng(len(x)).normal(size=len(x))
+
+
+def keys(y, part=600 * SR):
+    """v9's keys, made for ten minutes at a time: for a film at once they would need 5 GB. Up to ten minutes nothing differs."""
+    more = v9.W + (v9.J - 1) * v9.HOP; K = [(*v9.keys(y[a:a + part + more]), a // v9.HOP) for a in range(0, max(1, len(y) - more - v9.HOP + 1), part)]
+    return np.concatenate([k for k, _, _ in K]), np.concatenate([t + a for _, t, a in K])
 
 
 class Pieces:
@@ -56,25 +61,19 @@ class Pieces:
     def back(self, g, s): s += self.songs[g][0]; m = int(np.searchsorted(self.C.begin, s, "right")) - 1; return m, s - self.C.songs[m][1]
 
 
-class Share:
-    """Every so-and-so-many-th piece, for one core."""
-    def __init__(self, P, i, n): self.P, self.g = P, range(i, len(P.songs), n); self.songs = [P.songs[g] for g in self.g]
-    def song(self, j): return self.P.song(self.g[j])
-
-
 class Everywhere:
-    """v10's search at every place of every title, on several cores."""
+    """v10's search at every place of every title: v10.Everywhere.places line by line, but each core takes the next piece and all share the questions' transforms."""
     def __init__(self, C): self.E, self.P, self.pool = v10.Everywhere(), Pieces(C), ThreadPoolExecutor(CORES)
-    def places(self, C, xs, most=60, leave=None):
-        def part(i):
-            S = Share(self.P, i, CORES); return [[(S.g[j], s) for j, s in b] for b in self.E.places(S, xs)] if S.songs else [[] for _ in xs]
-        out = []
-        for shares in zip(*self.pool.map(part, range(CORES))):                         # each share's best first: taken in turn, as the judge looks at all of them again
-            out.append([self.P.back(*p) for p in [q for row in zip_longest(shares) for q in row][:most]])
-        return out
-
-
-def zip_longest(rows): return [[r[j] for r in rows if j < len(r)] for j in range(max(map(len, rows), default=0))]
+    def places(self, C, xs, most=60, leave=None, each=3):
+        E, P = self.E, self.P; every = E.EVERY if min(map(len, xs)) > E.LONG * SR else 1; Q = [E.recording(x, every) for x in xs]
+        def piece(g):
+            F, e = E.song(P.song(g), every); w = {n: E.weights(e, n) for n in {n for _, n in Q} if n < e.shape[1]}; out = []
+            for q, n in Q:
+                T = E.nats(q, F, *w[n], n, every) if n in w else (); best = []
+                for _ in range(min(each, len(T))): s = int(T.argmax()); best.append((float(T[s]), g, s * v10.HOP)); T[max(s - 2, 0):s + 3] = -1
+                out.append(best)
+            return out
+        rows = list(self.pool.map(piece, range(len(P.songs)))); return [[P.back(g, s) for _, g, s in sorted((r for b in rows for r in b[i]), reverse=True)[:most]] for i in range(len(xs))]
 
 
 class Catalogue:
@@ -101,12 +100,14 @@ class Catalogue:
             if self.C: key = np.repeat(np.arange(len(self.C.first) - 1, dtype=np.uint32), np.diff(self.C.first)); own = np.searchsorted(self.C.begin, self.C.at.astype(np.int64) * v9.HOP, "right") - 1; order = np.argsort(own, kind="stable"); cut = np.searchsorted(own[order], np.arange(len(self.C.songs) + 1))
             with open(d / "songs.i16", "wb") as out:
                 for m, (n, b, z) in enumerate(self.C.songs if self.C else []):
-                    if n in facts: out.write(self.C.sound[b:z].tobytes()); i = np.sort(order[cut[m]:cut[m + 1]]); ks.append(key[i]); ts.append((self.C.at[i].astype(np.int64) + (a - b) // v9.HOP).astype(np.uint32)); songs.append([n, a, a + z - b]); a += z - b
+                    if n in facts: out.write(self.C.sound[b:z]); i = np.sort(order[cut[m]:cut[m + 1]]); ks.append(key[i]); ts.append((self.C.at[i].astype(np.int64) + (a - b) // v9.HOP).astype(np.uint32)); songs.append([n, a, a + z - b]); a += z - b
                 for n, y, more in add:
-                    if callable(y): y = y()                                       # read only now: a film alone holds a gigabyte
+                    y = np.asarray(y() if callable(y) else y); top = max(y.max(initial=0), -y.min(initial=0))       # read only now: a film alone holds a gigabyte
                     if len(y) < SR: raise NoSound(f"{n}: shorter than a second")
-                    if np.abs(y).max() < 1e-3: raise NoSound(f"{n}: silent")
-                    y = np.rint(np.asarray(y, np.float32) * (0.5 / np.abs(y).max()) * 32767).astype(np.int16); long = len(y) / SR; y = np.pad(y, (LEAD, -len(y) % v9.HOP)); k, t = v9.keys(y); out.write(y.tobytes())
+                    if top < 1e-3: raise NoSound(f"{n}: silent")
+                    long, z = len(y) / SR, np.zeros(LEAD + len(y) + -len(y) % v9.HOP, np.int16)
+                    for i in range(0, len(y), 60 * SR): b = y[i:i + 60 * SR]; z[LEAD + i:LEAD + i + len(b)] = np.rint(np.asarray(b, np.float32) * (0.5 / top) * 32767)
+                    y = z; k, t = keys(y); out.write(y)
                     ks.append(k); ts.append((t + a // v9.HOP).astype(np.uint32)); songs.append([n, a, a + len(y)]); a += len(y); facts[n] = dict(seconds=round(long, 2), added=time.strftime("%F %T"), **more)
             k = np.concatenate(ks) if ks else np.zeros(0, np.uint32); np.savez(d / "keys.npz", at=np.concatenate(ts)[np.argsort(k, kind="stable")] if ks else k, first=np.r_[0, np.bincount(k, minlength=(v9.HI - v9.LO) << 2 * v9.J).cumsum()]); (d / "songs.json").write_text(json.dumps(songs)); (d / "facts.json").write_text(json.dumps(facts, indent=1))
             for f in ("songs.i16", "songs.json", "keys.npz", "facts.json"): os.replace(d / f, self.folder / f)
@@ -114,14 +115,34 @@ class Catalogue:
 
     # ---- questions
 
-    def ask(self, x, thorough=None):
+    def ask(self, x, thorough=None, brief=False):
         """x: sound at 32 kHz. None, or title, second in it (less than 0 if the title has not begun yet), evidence, by how much the evidence is over the limit, ppm (millionths by which the recording runs faster than the title), and the step that found it.
-        thorough: search every place where the quick steps find nothing; by itself if that takes 3 s at most."""
+        thorough: search every place where the quick steps find nothing; by itself if that takes 3 s at most.
+        brief: for the log, which hears a title many times. The keys' 8 best places are judged, then the 12 best of the complete search, on all cores; the glance at the keys' 1,000 best places and the judge's full law for places that its first look already turns down are left out. With sound that is not in the catalogue they took most of the time (test F33)."""
         x, C = ready(np.asarray(x)[:int(WINDOW * SR)]), self.C
         if x is None or C is None: return None
         if thorough is None: thorough = C.songs[-1][2] / SR / 3600 * 1.5 / CORES < 3
-        (found, step), = v9.ask(C, [x], self.every if thorough else None)
+        if thorough and brief:
+            U = v9.phases(x); found, step = self.judged(U, C.places(C.votes(x), 100)[:8]), 1
+            if not found: found, step = self.search([x])[0], 3
+            step *= bool(found)
+        else: (found, step), = v9.ask(C, [x], self.every if thorough else None)
         return dict(title=found[0][0], at=round(found[0][2] - LEAD / SR, 4), evidence=round(found[0][1], 1), over=round(found[0][1] - C.bar, 1), ppm=round(-found[0][3] * 1e6), step=step) if step else None
+
+    def judged(self, U, places):
+        """v9's judge at these places, one for each core at a time; only what is over the limit, best first."""
+        best = {}
+        for r in self.every.pool.map(lambda p: self.C.judged(U, [p], 0), places):
+            for n, z, *more in r:
+                if z >= self.C.bar and z > best.get(n, (0,))[0]: best[n] = (z, *more)
+        return sorted(((n, *r) for n, r in best.items()), key=lambda r: -r[1])
+
+    def search(self, xs, without=None):
+        """The complete search for each sound, and the judge at its best places: 8 by the search, 4 more at a glance. without: for each sound a title that does not count."""
+        C, out = self.C, []; more = dict(most=10 ** 6, each=20) if without else {}               # the title itself would take most places
+        for i, (x, P) in enumerate(zip(xs, self.every.places(C, xs, **more))):
+            P, U = [p for p in P if not without or C.songs[p[0]][0] != without[i]][:60], v9.phases(x); look = np.argsort(-v9.glance(U, C.sound, [C.songs[m][1] + s for m, s in P])) if P else []; out.append(self.judged(U, P[:8] + [P[j] for j in look[:4] if j >= 8]))
+        return out
 
     def follow(self, x, title, at):
         """The same if the title plays at that second of it, give or take 16 ms; else None. A recording that begins before the title or goes on after its end is allowed."""
@@ -130,15 +151,29 @@ class Catalogue:
         z, s, d = v9.evidence(v9.phases(x), self.title(title), int(round(at * SR)))
         return dict(title=title, at=s / SR, evidence=round(float(z), 1), over=round(float(z - STAY), 1), ppm=round(-d * 1e6), step=0) if z >= STAY else None
 
+    def alike(self, every=30.0, group=24):
+        """Which titles can be mixed up? Ten seconds of each one's own clean sound, taken every so many seconds, are asked with the title itself left out: so test F28 found its wrong names. For each pair the strongest case."""
+        Q = [(n, a / SR) for n in self.number for a in range(0, max(1, len(self.title(n)) - int(WINDOW * SR) + 1), int(every * SR))]; pairs = {}
+        for i in range(0, len(Q), group):
+            q = [(n, t, x) for n, t in Q[i:i + group] if (x := ready(self.title(n)[int(t * SR):int((t + WINDOW) * SR)] / 32768)) is not None]
+            for (n, t, _), found in zip(q, self.search([x for *_, x in q], [n for n, *_ in q]) if q else []):
+                for other, z, s, _ in found:
+                    if z > pairs.get(k := frozenset((n, other)), {"evidence": 0})["evidence"]: pairs[k] = dict(title=n, at=round(t, 1), other=other, there=round(s - LEAD / SR, 1), evidence=round(float(z), 1), over=round(float(z - self.C.bar), 1))
+        return sorted(pairs.values(), key=lambda p: -p["evidence"])
+
     def between(self, x, title, at, a, z):
-        """From where to where the title sounds in x, which begins at second `at` of it, when it surely sounds from a to z. There each band's factor is learned; then every 1/64 s
-        speaks for or against the title, and the sums say where it begins and stops."""
-        s, y, sound = int(round(at * SR)), self.title(title), np.zeros(max(len(x), v9.W), np.float32); i, j = max(0, -s), min(len(x), len(y) - s); q = ready(x)
+        """From where to where the title sounds in x, which begins at second `at` of it, when it surely sounds from a to z. Every quarter of a second is judged by itself, because the clocks of
+        player and recorder may differ by hundreds of millionths and jump (test F33). In each band: the power that is left when the title's phases are taken off, in units of what the same title
+        gives when it is moved by some seconds. How far a band rises over that is learned from a to z. Then every 1/16 s speaks for or against the title, and the sums say where it begins and stops."""
+        s, y, sound = int(round(at * SR)), self.title(title), np.zeros(max(len(x), v9.W), np.float32); i, j = max(0, -s), min(len(x), len(y) - s)
         if j > i: sound[i:j] = y[s + i:s + j]
-        Y = v9.frames(sound, v9.HOP, *v9.bins(v9.W)[:2]); P = v9.phases(q)[0] * Y; A, Z = int(a * SR / v9.HOP), max(int(z * SR / v9.HOP), int(a * SR / v9.HOP) + 8); n = len(P[A:Z])
-        h, e = P[A:Z].sum(0), v9.power(Y[A:Z]).sum(0) + 1e-3; r = np.abs(h) / np.sqrt(n * e); r *= np.maximum(1 - 1 / (n * r ** 2 + 1e-9), 0); k = h.conj() / (np.abs(h) + 1e-9) * r / np.sqrt(e / n)      # a band counts as far as it agrees
-        c, m, v = (P * k).real.sum(1), (np.abs(Y * k) * r).sum(1), v9.power(Y * k).sum(1) / 2 + 1e-6; g = np.clip((c[A:Z] * m[A:Z]).sum() / ((m[A:Z] ** 2).sum() + 1e-9), .2, 1.5) * m; L = (g * c - g ** 2 / 2) / v
-        return (A - int(np.argmax(np.r_[0, np.cumsum(L[:A][::-1])]))) * v9.HOP / SR, (Z + int(np.argmax(np.r_[0, np.cumsum(L[Z:])]))) * v9.HOP / SR
+        U, Y = v9.phases(ready(x))[0], v9.frames(sound, v9.HOP, *v9.bins(v9.W)[:2]); i = np.arange(0, max(len(Y) - 15, 1), 4); t = (i + 8) * v9.HOP / SR
+        def quarters(q): c = np.cumsum(np.concatenate([np.zeros((1, q.shape[1]), q.dtype), q]).astype(np.complex128 if np.iscomplexobj(q) else float), 0); return c[np.minimum(i + 16, len(q))] - c[i]
+        e = quarters(v9.power(Y)) + 1e-3; loud, n = e > e.mean(0) * 1e-3, len(U); chance = np.mean([np.where(loud, v9.power(quarters(np.roll(U, p, 0) * Y)) / e, 1).mean(0) for p in range(n // 6, n - n // 6, max(n // 9, 1))], 0)
+        A = min(int(np.searchsorted(t, a)), len(t) - 1); Z = max(int(np.searchsorted(t, z)), A + 1); p = v9.power(quarters(U * Y)) / e / np.maximum(chance, .8)
+        rise = .3 * np.maximum(p[A:Z].mean(0) - 1, 0) * np.minimum(e / e[A:Z].mean(0), 1); L = (rise / (1 + rise) * np.minimum(p, 30) - np.log1p(rise)).sum(1)      # .3: a soft beginning agrees less than the surest part
+        b, e = t[A - int(np.argmax(np.r_[0, np.cumsum(L[:A][::-1])]))], t[Z - 1 + int(np.argmax(np.r_[0, np.cumsum(L[Z:])]))]; first, last = -at, len(y) / SR - at
+        return max(first, 0.0) if b < first + .25 else b if b > t[0] else 0.0, min(last, len(x) / SR) if e > last - .25 else e if e < t[-1] else len(x) / SR
 
     def log(self, blocks, thorough=None, tell=None, gap=20.0):
         """blocks: sound as it comes, pieces of any length. Yields a play when it is over: title, start and end in seconds of the recording, the place in the title where it began, evidence.
@@ -161,13 +196,13 @@ class Catalogue:
             have = np.concatenate([have, np.asarray(b, np.float32)])
             while t + WINDOW <= t0 + len(have) / SR:
                 x = part(t, t + WINDOW); r = self.follow(x, now["title"], now["shift"] + t) if now else None
-                if not r and (r := self.ask(x, thorough)) and now and r["title"] == now["title"] and abs(r["at"] - t - now["shift"]) < 0.1: pass
+                if not r and (r := self.ask(x, thorough, True)) and now and r["title"] == now["title"] and abs(r["at"] - t - now["shift"]) < 0.1: pass
                 elif r and r["step"]:                                                 # another title, or another place in it
                     if now: yield close()
                     now = dict(title=r["title"], shift=r["at"] - t, evidence=0, windows=0); now["start"] = max(0, edge(now, t, -1)); tell("start", dict(title=r["title"], start=round(now["start"], 1), at=r["at"]))
                 if r: now.update(shift=r["at"] - t, last=t + WINDOW, evidence=now["evidence"] + r["evidence"], windows=now["windows"] + 1); tell("place", dict(r, heard=t))
                 elif now and t + WINDOW - now["last"] > gap: yield close(); now = None
-                t += STEP
+                t += STEP if now else WINDOW                                         # nothing plays: no sound is asked twice
             keep = min(t, now["last"] - 6 if now else t) - 110                         # what edges may still need
             if keep - t0 > 30: have = part(keep, 1e12).copy(); t0 = t0 + int((keep - t0) * SR) / SR
         if now: yield close()
