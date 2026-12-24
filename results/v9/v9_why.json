@@ -1,0 +1,162 @@
+[
+ {
+  "kind": "pump",
+  "piece": 103,
+  "named": 45,
+  "nats": 84.4,
+  "clip": "021842",
+  "high_against_low_db": -42.7,
+  "energy_on_beat": 0.994,
+  "agreement_on_beat": 0.993,
+  "frames_on_beat": 0.063
+ },
+ {
+  "kind": "pump",
+  "piece": 114,
+  "named": 45,
+  "nats": 25.1,
+  "clip": "021842",
+  "high_against_low_db": -42.7,
+  "energy_on_beat": 0.993,
+  "agreement_on_beat": 0.981,
+  "frames_on_beat": 0.063
+ },
+ {
+  "kind": "pump",
+  "piece": 139,
+  "named": 45,
+  "nats": 89.0,
+  "clip": "021842",
+  "high_against_low_db": -42.7,
+  "energy_on_beat": 0.994,
+  "agreement_on_beat": 1.001,
+  "frames_on_beat": 0.063
+ },
+ {
+  "kind": "pump",
+  "piece": 149,
+  "named": 45,
+  "nats": 61.6,
+  "clip": "021842",
+  "high_against_low_db": -42.7,
+  "energy_on_beat": 0.996,
+  "agreement_on_beat": 1.0,
+  "frames_on_beat": 0.063
+ },
+ {
+  "kind": "pump",
+  "piece": 161,
+  "named": 45,
+  "nats": 34.9,
+  "clip": "021842",
+  "high_against_low_db": -42.7,
+  "energy_on_beat": 0.992,
+  "agreement_on_beat": 1.001,
+  "frames_on_beat": 0.063
+ },
+ {
+  "kind": "pump",
+  "piece": 229,
+  "named": 45,
+  "nats": 62.3,
+  "clip": "021842",
+  "high_against_low_db": -42.7,
+  "energy_on_beat": 0.994,
+  "agreement_on_beat": 0.994,
+  "frames_on_beat": 0.063
+ },
+ {
+  "kind": "pump",
+  "piece": 232,
+  "named": 45,
+  "nats": 132.6,
+  "clip": "021842",
+  "high_against_low_db": -42.7,
+  "energy_on_beat": 0.997,
+  "agreement_on_beat": 1.002,
+  "frames_on_beat": 0.063
+ },
+ {
+  "kind": "pump",
+  "piece": 237,
+  "named": 45,
+  "nats": 96.2,
+  "clip": "021842",
+  "high_against_low_db": -42.7,
+  "energy_on_beat": 0.994,
+  "agreement_on_beat": 1.0,
+  "frames_on_beat": 0.063
+ },
+ {
+  "kind": "pump",
+  "piece": 266,
+  "named": 45,
+  "nats": 43.1,
+  "clip": "021842",
+  "high_against_low_db": -42.7,
+  "energy_on_beat": 0.991,
+  "agreement_on_beat": 0.987,
+  "frames_on_beat": 0.063
+ },
+ {
+  "kind": "pump",
+  "piece": 270,
+  "named": 45,
+  "nats": 34.4,
+  "clip": "021842",
+  "high_against_low_db": -42.7,
+  "energy_on_beat": 0.994,
+  "agreement_on_beat": 0.991,
+  "frames_on_beat": 0.063
+ },
+ {
+  "kind": "slow",
+  "piece": 102,
+  "named": 13,
+  "nats": 25.1,
+  "apart_ms": 5.1,
+  "overlap_s": 10,
+  "same_chord": 0.88,
+  "same_notes": 0.96
+ },
+ {
+  "kind": "slow",
+  "piece": 163,
+  "named": 32,
+  "nats": 35.6,
+  "apart_ms": 1.1,
+  "overlap_s": 7.0,
+  "same_chord": 0.714,
+  "same_notes": 0.905
+ },
+ {
+  "kind": "slow",
+  "piece": 186,
+  "named": 82,
+  "nats": 42.6,
+  "apart_ms": 0.6,
+  "overlap_s": 2.5,
+  "same_chord": 0.8,
+  "same_notes": 0.933
+ },
+ {
+  "kind": "slow",
+  "piece": 217,
+  "named": 40,
+  "nats": 29.9,
+  "apart_ms": 3.2,
+  "overlap_s": 10,
+  "same_chord": 0.74,
+  "same_notes": 0.873
+ },
+ {
+  "kind": "slow",
+  "piece": 290,
+  "named": 37,
+  "nats": 35.3,
+  "apart_ms": 3.7,
+  "overlap_s": 10,
+  "same_chord": 0.8,
+  "same_notes": 0.933
+ }
+]
