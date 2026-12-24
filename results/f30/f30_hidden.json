@@ -1,0 +1,60 @@
+[
+ {
+  "key": [
+   "low",
+   10,
+   13,
+   0
+  ],
+  "taken_out": "athens Alexia_-_Summer_is_Crazy",
+  "named": "athens Ice_Cube_-_A_Bird_in_The_Hand",
+  "nats": 185.88279047745186,
+  "at": 133.31640625,
+  "song_before": "Ice_Cube_-_A_Bird_in_The_Hand",
+  "its_length": 137.647875,
+  "places_less_time_before": [
+   -4.34,
+   -4.34,
+   -4.34,
+   -4.34,
+   -4.34
+  ],
+  "stretch": 130,
+  "with_the_song_in": [
+   [
+    "athens Ice_Cube_-_A_Bird_in_The_Hand",
+    185.88279047745186,
+    133.31640625
+   ]
+  ]
+ },
+ {
+  "key": [
+   "mid",
+   10,
+   14,
+   0
+  ],
+  "taken_out": "athens Billie_Eilish_-_Bad_Guy",
+  "named": "athens Alexia_-_Summer_is_Crazy",
+  "nats": 37.28607007271658,
+  "at": 255.26171875,
+  "song_before": "Alexia_-_Summer_is_Crazy",
+  "its_length": 261.3755,
+  "places_less_time_before": [
+   -6.12,
+   -6.12,
+   -6.12,
+   -6.12,
+   -6.12
+  ],
+  "stretch": 260,
+  "with_the_song_in": [
+   [
+    "athens Alexia_-_Summer_is_Crazy",
+    37.28607007271658,
+    255.26171875
+   ]
+  ]
+ }
+]

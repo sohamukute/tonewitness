@@ -1,0 +1,800 @@
+{
+"missed": {
+"('mid', 5, 4, 0)": {
+"own": "athens The_Four_Seasons_-_Spring_-_Allegro",
+"piece": 0,
+"seconds": 5,
+"at": 0.0,
+"left": 208.40625,
+"loud": 1.4708332902040908,
+"first": "london pop.00010",
+"nats": -2.296217631809226,
+"own_nats": -2.604517651302635
+},
+"('mid', 2, 7, 0)": {
+"own": "athens Frank_Sinatra_-_I_ve_got_you_under_my_skin",
+"piece": 0,
+"seconds": 2,
+"at": 0.0,
+"left": 188.9375,
+"loud": -3.212288741908381,
+"first": "athens Brad_Paisley_-_We_Danced",
+"nats": -0.8673217519554819,
+"own_nats": null
+},
+"('low', 5, 10, 0)": {
+"own": "athens Brenda_Lee_-_Sweet_s_Nothing",
+"piece": 0,
+"seconds": 5,
+"at": 0.0,
+"left": 145.859375,
+"loud": -10.096281029947207,
+"first": "athens Rihanna_-_Rude_Boy",
+"nats": 35.757529724779566,
+"own_nats": null
+},
+"('low', 2, 9, 0)": {
+"own": "athens Rihanna_-_Rude_Boy",
+"piece": 0,
+"seconds": 2,
+"at": 0.0,
+"left": 223.875,
+"loud": -3.2589063344867384,
+"first": "athens Pink_-_You_and_Your_Hand",
+"nats": 19.363752938413597,
+"own_nats": null
+},
+"('high', 5, 4, 0)": {
+"own": "athens The_Four_Seasons_-_Spring_-_Allegro",
+"piece": 0,
+"seconds": 5,
+"at": 0.0,
+"left": 208.40625,
+"loud": 1.4708332902040908,
+"first": "275",
+"nats": -0.9633433828682239,
+"own_nats": null
+},
+"('high', 10, 13, 0)": {
+"own": "athens Alexia_-_Summer_is_Crazy",
+"piece": 0,
+"seconds": 10,
+"at": 0.0,
+"left": 261.390625,
+"loud": -8.15464459896981,
+"first": "athens Ice_Cube_-_A_Bird_in_The_Hand",
+"nats": 916.6336473816807,
+"own_nats": null
+},
+"('low', 5, 6, 0)": {
+"own": "athens Firehouse_-_Love_of_A_Lifetime",
+"piece": 0,
+"seconds": 5,
+"at": 0.0,
+"left": 287.671875,
+"loud": -17.873636987827787,
+"first": "athens Roxette_-_It_Must_Have_Been_Love",
+"nats": 89.56936424742575,
+"own_nats": null
+},
+"('high', 5, 10, 0)": {
+"own": "athens Brenda_Lee_-_Sweet_s_Nothing",
+"piece": 0,
+"seconds": 5,
+"at": 0.0,
+"left": 145.859375,
+"loud": -10.096281029947207,
+"first": "athens Rihanna_-_Rude_Boy",
+"nats": 4.561497265791637,
+"own_nats": -1.0409335699476632
+},
+"('high', 10, 14, 0)": {
+"own": "athens Billie_Eilish_-_Bad_Guy",
+"piece": 0,
+"seconds": 10,
+"at": 0.0,
+"left": 194.203125,
+"loud": 0.452538444868523,
+"first": "athens Alexia_-_Summer_is_Crazy",
+"nats": 312.4137477662548,
+"own_nats": null
+},
+"('low', 10, 7, 0)": {
+"own": "athens Frank_Sinatra_-_I_ve_got_you_under_my_skin",
+"piece": 0,
+"seconds": 10,
+"at": 0.0,
+"left": 188.9375,
+"loud": -1.9886035112766507,
+"first": "athens Firehouse_-_Love_of_A_Lifetime",
+"nats": -1.945508873087443,
+"own_nats": null
+},
+"('low', 2, 5, 0)": {
+"own": "athens Roxette_-_It_Must_Have_Been_Love",
+"piece": 0,
+"seconds": 2,
+"at": 0.0,
+"left": 255.734375,
+"loud": -4.89098242191924,
+"first": "athens The_Four_Seasons_-_Spring_-_Allegro",
+"nats": 95.42926204660294,
+"own_nats": null
+},
+"('mid', 2, 3, 0)": {
+"own": "athens Sam_Smith_-_How_do_you_sleep",
+"piece": 0,
+"seconds": 2,
+"at": 0.0,
+"left": 202.28125,
+"loud": -13.129696248428488,
+"first": "athens Billie_Eilish_-_Bad_Guy",
+"nats": -0.2757500026083088,
+"own_nats": null
+},
+"('mid', 10, 6, 0)": {
+"own": "athens Firehouse_-_Love_of_A_Lifetime",
+"piece": 0,
+"seconds": 10,
+"at": 0.0,
+"left": 287.671875,
+"loud": -11.265448896462921,
+"first": "london classical.00050",
+"nats": -0.5940171786049663,
+"own_nats": null
+},
+"('high', 10, 11, 0)": {
+"own": "athens Chicago_-_I_Don_t_Wanna_Live_Without_Your_Love",
+"piece": 0,
+"seconds": 10,
+"at": 0.0,
+"left": 230.046875,
+"loud": -10.24244707299102,
+"first": "600",
+"nats": -0.8980565715216867,
+"own_nats": null
+},
+"('mid', 2, 3, 100)": {
+"own": "athens Sam_Smith_-_How_do_you_sleep",
+"piece": 100,
+"seconds": 2,
+"at": 200.0,
+"left": 2.28125,
+"loud": -60.770365468485345,
+"first": "210",
+"nats": -0.7691503454720927,
+"own_nats": null
+},
+"('high', 10, 6, 0)": {
+"own": "athens Firehouse_-_Love_of_A_Lifetime",
+"piece": 0,
+"seconds": 10,
+"at": 0.0,
+"left": 287.671875,
+"loud": -11.265448896462921,
+"first": "athens Roxette_-_It_Must_Have_Been_Love",
+"nats": -1.8066637076138985,
+"own_nats": null
+},
+"('low', 10, 13, 0)": {
+"own": "athens Alexia_-_Summer_is_Crazy",
+"piece": 0,
+"seconds": 10,
+"at": 0.0,
+"left": 261.390625,
+"loud": -8.15464459896981,
+"first": "athens Ice_Cube_-_A_Bird_in_The_Hand",
+"nats": 185.88279047745186,
+"own_nats": null
+},
+"('mid', 10, 10, 0)": {
+"own": "athens Brenda_Lee_-_Sweet_s_Nothing",
+"piece": 0,
+"seconds": 10,
+"at": 0.0,
+"left": 145.859375,
+"loud": -5.88366792530627,
+"first": "athens Rihanna_-_Rude_Boy",
+"nats": 23.710723026041077,
+"own_nats": null
+},
+"('low', 2, 8, 1)": {
+"own": "athens Pink_-_You_and_Your_Hand",
+"piece": 1,
+"seconds": 2,
+"at": 2.0,
+"left": 211.453125,
+"loud": -4.097692927887891,
+"first": "203",
+"nats": -0.8773554612194663,
+"own_nats": -1.0160554395280104
+},
+"('high', 10, 10, 0)": {
+"own": "athens Brenda_Lee_-_Sweet_s_Nothing",
+"piece": 0,
+"seconds": 10,
+"at": 0.0,
+"left": 145.859375,
+"loud": -5.88366792530627,
+"first": "306",
+"nats": -0.9752394642149355,
+"own_nats": null
+},
+"('mid', 10, 13, 0)": {
+"own": "athens Alexia_-_Summer_is_Crazy",
+"piece": 0,
+"seconds": 10,
+"at": 0.0,
+"left": 261.390625,
+"loud": -8.15464459896981,
+"first": "athens Ice_Cube_-_A_Bird_in_The_Hand",
+"nats": 216.06104393600359,
+"own_nats": null
+},
+"('low', 10, 1, 0)": {
+"own": "athens Creedence_Clearwater_Revival_-_Looking_Out_my_Back_Door",
+"piece": 0,
+"seconds": 10,
+"at": 0.0,
+"left": 150.375,
+"loud": -6.157991849176327,
+"first": "435",
+"nats": 0.6716414109995884,
+"own_nats": -1.137534077903759
+},
+"('high', 2, 10, 4)": {
+"own": "athens Brenda_Lee_-_Sweet_s_Nothing",
+"piece": 4,
+"seconds": 2,
+"at": 8.0,
+"left": 137.859375,
+"loud": -2.6609907244009534,
+"first": "656",
+"nats": -1.390875402065824,
+"own_nats": null
+},
+"('mid', 5, 10, 0)": {
+"own": "athens Brenda_Lee_-_Sweet_s_Nothing",
+"piece": 0,
+"seconds": 5,
+"at": 0.0,
+"left": 145.859375,
+"loud": -10.096281029947207,
+"first": "athens Rihanna_-_Rude_Boy",
+"nats": 23.773058971483554,
+"own_nats": null
+},
+"('mid', 2, 0, 119)": {
+"own": "athens Coldplay_-_Viva_La_Vida",
+"piece": 119,
+"seconds": 2,
+"at": 238.0,
+"left": 4.53125,
+"loud": -31.55712403624493,
+"first": "486",
+"nats": -0.736203551101861,
+"own_nats": null
+},
+"('mid', 2, 12, 2)": {
+"own": "athens Ice_Cube_-_A_Bird_in_The_Hand",
+"piece": 2,
+"seconds": 2,
+"at": 4.0,
+"left": 133.65625,
+"loud": -5.126199258066734,
+"first": "454",
+"nats": -0.9758172712339204,
+"own_nats": null
+},
+"('high', 5, 6, 0)": {
+"own": "athens Firehouse_-_Love_of_A_Lifetime",
+"piece": 0,
+"seconds": 5,
+"at": 0.0,
+"left": 287.671875,
+"loud": -17.873636987827787,
+"first": "286",
+"nats": -0.4303211293092002,
+"own_nats": null
+},
+"('low', 2, 12, 2)": {
+"own": "athens Ice_Cube_-_A_Bird_in_The_Hand",
+"piece": 2,
+"seconds": 2,
+"at": 4.0,
+"left": 133.65625,
+"loud": -5.126199258066734,
+"first": "691",
+"nats": 0.2209224713249649,
+"own_nats": null
+},
+"('low', 10, 12, 0)": {
+"own": "athens Ice_Cube_-_A_Bird_in_The_Hand",
+"piece": 0,
+"seconds": 10,
+"at": 0.0,
+"left": 137.65625,
+"loud": -3.3372343918278773,
+"first": "athens Chicago_-_I_Don_t_Wanna_Live_Without_Your_Love",
+"nats": -1.302749930446399,
+"own_nats": null
+},
+"('low', 10, 3, 0)": {
+"own": "athens Sam_Smith_-_How_do_you_sleep",
+"piece": 0,
+"seconds": 10,
+"at": 0.0,
+"left": 202.28125,
+"loud": -9.856251731956625,
+"first": "089",
+"nats": -1.844406489755103,
+"own_nats": -2.7829700929489953
+},
+"('mid', 2, 5, 0)": {
+"own": "athens Roxette_-_It_Must_Have_Been_Love",
+"piece": 0,
+"seconds": 2,
+"at": 0.0,
+"left": 255.734375,
+"loud": -4.89098242191924,
+"first": "athens Firehouse_-_Love_of_A_Lifetime",
+"nats": -1.2814625704733027,
+"own_nats": null
+},
+"('low', 5, 3, 0)": {
+"own": "athens Sam_Smith_-_How_do_you_sleep",
+"piece": 0,
+"seconds": 5,
+"at": 0.0,
+"left": 202.28125,
+"loud": -11.477133314694406,
+"first": "584",
+"nats": -0.5352086044104784,
+"own_nats": -2.3076788751281807
+},
+"('high', 5, 12, 1)": {
+"own": "athens Ice_Cube_-_A_Bird_in_The_Hand",
+"piece": 1,
+"seconds": 5,
+"at": 5.0,
+"left": 132.65625,
+"loud": -0.5288413252254287,
+"first": "439",
+"nats": -0.3232231159534009,
+"own_nats": null
+},
+"('low', 10, 6, 0)": {
+"own": "athens Firehouse_-_Love_of_A_Lifetime",
+"piece": 0,
+"seconds": 10,
+"at": 0.0,
+"left": 287.671875,
+"loud": -11.265448896462921,
+"first": "athens Roxette_-_It_Must_Have_Been_Love",
+"nats": 93.41352645916349,
+"own_nats": null
+},
+"('high', 2, 9, 0)": {
+"own": "athens Rihanna_-_Rude_Boy",
+"piece": 0,
+"seconds": 2,
+"at": 0.0,
+"left": 223.875,
+"loud": -3.2589063344867384,
+"first": "482",
+"nats": -0.40087853136437723,
+"own_nats": null
+},
+"('mid', 10, 1, 0)": {
+"own": "athens Creedence_Clearwater_Revival_-_Looking_Out_my_Back_Door",
+"piece": 0,
+"seconds": 10,
+"at": 0.0,
+"left": 150.375,
+"loud": -6.157991849176327,
+"first": "100",
+"nats": -0.31782256618223276,
+"own_nats": null
+},
+"('high', 10, 3, 0)": {
+"own": "athens Sam_Smith_-_How_do_you_sleep",
+"piece": 0,
+"seconds": 10,
+"at": 0.0,
+"left": 202.28125,
+"loud": -9.856251731956625,
+"first": "564",
+"nats": 1.3939978072319148,
+"own_nats": -1.9187543509868181
+},
+"('high', 2, 3, 0)": {
+"own": "athens Sam_Smith_-_How_do_you_sleep",
+"piece": 0,
+"seconds": 2,
+"at": 0.0,
+"left": 202.28125,
+"loud": -13.129696248428488,
+"first": "412",
+"nats": -0.8037962766435844,
+"own_nats": null
+},
+"('mid', 5, 6, 0)": {
+"own": "athens Firehouse_-_Love_of_A_Lifetime",
+"piece": 0,
+"seconds": 5,
+"at": 0.0,
+"left": 287.671875,
+"loud": -17.873636987827787,
+"first": "210",
+"nats": 0.10630588939851537,
+"own_nats": null
+},
+"('high', 2, 12, 2)": {
+"own": "athens Ice_Cube_-_A_Bird_in_The_Hand",
+"piece": 2,
+"seconds": 2,
+"at": 4.0,
+"left": 133.65625,
+"loud": -5.126199258066734,
+"first": "271",
+"nats": -1.2155314698335302,
+"own_nats": null
+},
+"('mid', 10, 3, 0)": {
+"own": "athens Sam_Smith_-_How_do_you_sleep",
+"piece": 0,
+"seconds": 10,
+"at": 0.0,
+"left": 202.28125,
+"loud": -9.856251731956625,
+"first": "426",
+"nats": 0.3031861998114843,
+"own_nats": -1.9036876301187635
+},
+"('high', 10, 4, 0)": {
+"own": "athens The_Four_Seasons_-_Spring_-_Allegro",
+"piece": 0,
+"seconds": 10,
+"at": 0.0,
+"left": 208.40625,
+"loud": 0.6487966196452177,
+"first": "006",
+"nats": -0.24650616795410624,
+"own_nats": -1.8849894701478656
+},
+"('low', 2, 7, 0)": {
+"own": "athens Frank_Sinatra_-_I_ve_got_you_under_my_skin",
+"piece": 0,
+"seconds": 2,
+"at": 0.0,
+"left": 188.9375,
+"loud": -3.212288741908381,
+"first": "athens Firehouse_-_Love_of_A_Lifetime",
+"nats": 40.96772352784111,
+"own_nats": 0.0008550774376449022
+},
+"('low', 2, 3, 0)": {
+"own": "athens Sam_Smith_-_How_do_you_sleep",
+"piece": 0,
+"seconds": 2,
+"at": 0.0,
+"left": 202.28125,
+"loud": -13.129696248428488,
+"first": "662",
+"nats": -1.0688868876505107,
+"own_nats": null
+},
+"('mid', 2, 8, 1)": {
+"own": "athens Pink_-_You_and_Your_Hand",
+"piece": 1,
+"seconds": 2,
+"at": 2.0,
+"left": 211.453125,
+"loud": -4.097692927887891,
+"first": "303",
+"nats": -1.0131269386128305,
+"own_nats": null
+},
+"('high', 10, 7, 0)": {
+"own": "athens Frank_Sinatra_-_I_ve_got_you_under_my_skin",
+"piece": 0,
+"seconds": 10,
+"at": 0.0,
+"left": 188.9375,
+"loud": -1.9886035112766507,
+"first": "100",
+"nats": 1.813070303284428,
+"own_nats": null
+},
+"('high', 2, 11, 2)": {
+"own": "athens Chicago_-_I_Don_t_Wanna_Live_Without_Your_Love",
+"piece": 2,
+"seconds": 2,
+"at": 4.0,
+"left": 226.046875,
+"loud": -8.490566281075807,
+"first": "265",
+"nats": 0.07822640270001602,
+"own_nats": null
+},
+"('mid', 2, 9, 0)": {
+"own": "athens Rihanna_-_Rude_Boy",
+"piece": 0,
+"seconds": 2,
+"at": 0.0,
+"left": 223.875,
+"loud": -3.2589063344867384,
+"first": "490",
+"nats": -0.5901719063370408,
+"own_nats": null
+},
+"('low', 10, 10, 0)": {
+"own": "athens Brenda_Lee_-_Sweet_s_Nothing",
+"piece": 0,
+"seconds": 10,
+"at": 0.0,
+"left": 145.859375,
+"loud": -5.88366792530627,
+"first": "athens Rihanna_-_Rude_Boy",
+"nats": 7.472167720262176,
+"own_nats": null
+},
+"('high', 5, 9, 0)": {
+"own": "athens Rihanna_-_Rude_Boy",
+"piece": 0,
+"seconds": 5,
+"at": 0.0,
+"left": 223.875,
+"loud": -2.468217013169834,
+"first": "563",
+"nats": -1.157819483557732,
+"own_nats": null
+},
+"('high', 5, 3, 0)": {
+"own": "athens Sam_Smith_-_How_do_you_sleep",
+"piece": 0,
+"seconds": 5,
+"at": 0.0,
+"left": 202.28125,
+"loud": -11.477133314694406,
+"first": "395",
+"nats": -0.6512494023944949,
+"own_nats": -2.071856325866231
+},
+"('low', 10, 11, 0)": {
+"own": "athens Chicago_-_I_Don_t_Wanna_Live_Without_Your_Love",
+"piece": 0,
+"seconds": 10,
+"at": 0.0,
+"left": 230.046875,
+"loud": -10.24244707299102,
+"first": "athens Brenda_Lee_-_Sweet_s_Nothing",
+"nats": 12.047375267493717,
+"own_nats": null
+},
+"('mid', 5, 12, 1)": {
+"own": "athens Ice_Cube_-_A_Bird_in_The_Hand",
+"piece": 1,
+"seconds": 5,
+"at": 5.0,
+"left": 132.65625,
+"loud": -0.5288413252254287,
+"first": "151",
+"nats": -0.2005361398839331,
+"own_nats": null
+},
+"('high', 2, 5, 0)": {
+"own": "athens Roxette_-_It_Must_Have_Been_Love",
+"piece": 0,
+"seconds": 2,
+"at": 0.0,
+"left": 255.734375,
+"loud": -4.89098242191924,
+"first": "026",
+"nats": -1.4407298002960618,
+"own_nats": null
+},
+"('mid', 5, 9, 0)": {
+"own": "athens Rihanna_-_Rude_Boy",
+"piece": 0,
+"seconds": 5,
+"at": 0.0,
+"left": 223.875,
+"loud": -2.468217013169834,
+"first": "253",
+"nats": -0.09155520579791998,
+"own_nats": null
+},
+"('mid', 5, 3, 0)": {
+"own": "athens Sam_Smith_-_How_do_you_sleep",
+"piece": 0,
+"seconds": 5,
+"at": 0.0,
+"left": 202.28125,
+"loud": -11.477133314694406,
+"first": "117",
+"nats": -0.12093584366863919,
+"own_nats": -1.1740935461544424
+},
+"('high', 10, 12, 0)": {
+"own": "athens Ice_Cube_-_A_Bird_in_The_Hand",
+"piece": 0,
+"seconds": 10,
+"at": 0.0,
+"left": 137.65625,
+"loud": -3.3372343918278773,
+"first": "423",
+"nats": -1.3113651596716456,
+"own_nats": null
+},
+"('high', 10, 1, 0)": {
+"own": "athens Creedence_Clearwater_Revival_-_Looking_Out_my_Back_Door",
+"piece": 0,
+"seconds": 10,
+"at": 0.0,
+"left": 150.375,
+"loud": -6.157991849176327,
+"first": "017",
+"nats": 3.5602343537421905,
+"own_nats": -2.823106424062753
+},
+"('mid', 2, 11, 2)": {
+"own": "athens Chicago_-_I_Don_t_Wanna_Live_Without_Your_Love",
+"piece": 2,
+"seconds": 2,
+"at": 4.0,
+"left": 226.046875,
+"loud": -8.490566281075807,
+"first": "137",
+"nats": 0.7104443957550023,
+"own_nats": null
+},
+"('mid', 10, 7, 0)": {
+"own": "athens Frank_Sinatra_-_I_ve_got_you_under_my_skin",
+"piece": 0,
+"seconds": 10,
+"at": 0.0,
+"left": 188.9375,
+"loud": -1.9886035112766507,
+"first": "athens Firehouse_-_Love_of_A_Lifetime",
+"nats": -0.6050775855637561,
+"own_nats": null
+},
+"('high', 2, 3, 100)": {
+"own": "athens Sam_Smith_-_How_do_you_sleep",
+"piece": 100,
+"seconds": 2,
+"at": 200.0,
+"left": 2.28125,
+"loud": -60.770365468485345,
+"first": "094",
+"nats": 0.4703089238774537,
+"own_nats": null
+},
+"('low', 10, 14, 0)": {
+"own": "athens Billie_Eilish_-_Bad_Guy",
+"piece": 0,
+"seconds": 10,
+"at": 0.0,
+"left": 194.203125,
+"loud": 0.452538444868523,
+"first": "athens Alexia_-_Summer_is_Crazy",
+"nats": 78.37788618567173,
+"own_nats": null
+},
+"('high', 2, 7, 0)": {
+"own": "athens Frank_Sinatra_-_I_ve_got_you_under_my_skin",
+"piece": 0,
+"seconds": 2,
+"at": 0.0,
+"left": 188.9375,
+"loud": -3.212288741908381,
+"first": "athens Firehouse_-_Love_of_A_Lifetime",
+"nats": 2.826550379035261,
+"own_nats": null
+},
+"('mid', 10, 14, 0)": {
+"own": "athens Billie_Eilish_-_Bad_Guy",
+"piece": 0,
+"seconds": 10,
+"at": 0.0,
+"left": 194.203125,
+"loud": 0.452538444868523,
+"first": "athens Alexia_-_Summer_is_Crazy",
+"nats": 37.28607007271658,
+"own_nats": null
+},
+"('mid', 10, 11, 0)": {
+"own": "athens Chicago_-_I_Don_t_Wanna_Live_Without_Your_Love",
+"piece": 0,
+"seconds": 10,
+"at": 0.0,
+"left": 230.046875,
+"loud": -10.24244707299102,
+"first": "529",
+"nats": -1.9830230811580294,
+"own_nats": null
+}
+},
+"neighbours": [
+{
+"key": "('low', 5, 10, 0)",
+"own": "athens Brenda_Lee_-_Sweet_s_Nothing",
+"named": "athens Rihanna_-_Rude_Boy",
+"nats": 35.757529724779566,
+"still": 3.32421875
+},
+{
+"key": "('high', 10, 13, 0)",
+"own": "athens Alexia_-_Summer_is_Crazy",
+"named": "athens Ice_Cube_-_A_Bird_in_The_Hand",
+"nats": 916.6336473816807,
+"still": 5.35546875
+},
+{
+"key": "('low', 5, 6, 0)",
+"own": "athens Firehouse_-_Love_of_A_Lifetime",
+"named": "athens Roxette_-_It_Must_Have_Been_Love",
+"nats": 89.56936424742575,
+"still": 2.0546875
+},
+{
+"key": "('high', 10, 14, 0)",
+"own": "athens Billie_Eilish_-_Bad_Guy",
+"named": "athens Alexia_-_Summer_is_Crazy",
+"nats": 312.4137477662548,
+"still": 5.82421875
+},
+{
+"key": "('low', 2, 5, 0)",
+"own": "athens Roxette_-_It_Must_Have_Been_Love",
+"named": "athens The_Four_Seasons_-_Spring_-_Allegro",
+"nats": 95.42926204660294,
+"still": 1.66796875
+},
+{
+"key": "('low', 10, 13, 0)",
+"own": "athens Alexia_-_Summer_is_Crazy",
+"named": "athens Ice_Cube_-_A_Bird_in_The_Hand",
+"nats": 185.88279047745186,
+"still": 4.33984375
+},
+{
+"key": "('mid', 10, 13, 0)",
+"own": "athens Alexia_-_Summer_is_Crazy",
+"named": "athens Ice_Cube_-_A_Bird_in_The_Hand",
+"nats": 216.06104393600359,
+"still": 5.6328125
+},
+{
+"key": "('low', 10, 6, 0)",
+"own": "athens Firehouse_-_Love_of_A_Lifetime",
+"named": "athens Roxette_-_It_Must_Have_Been_Love",
+"nats": 93.41352645916349,
+"still": 2.0546875
+},
+{
+"key": "('low', 2, 7, 0)",
+"own": "athens Frank_Sinatra_-_I_ve_got_you_under_my_skin",
+"named": "athens Firehouse_-_Love_of_A_Lifetime",
+"nats": 40.96772352784111,
+"still": 2.45703125
+},
+{
+"key": "('low', 10, 14, 0)",
+"own": "athens Billie_Eilish_-_Bad_Guy",
+"named": "athens Alexia_-_Summer_is_Crazy",
+"nats": 78.37788618567173,
+"still": 4.96484375
+},
+{
+"key": "('mid', 10, 14, 0)",
+"own": "athens Billie_Eilish_-_Bad_Guy",
+"named": "athens Alexia_-_Summer_is_Crazy",
+"nats": 37.28607007271658,
+"still": 6.12890625
+}
+],
+"others": 0,
+"asked": 2343
+}
