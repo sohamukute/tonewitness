@@ -1,4 +1,4 @@
-"""Retrace as a product: your own titles in a folder, and these questions about any recording.
+"""Tonewitness as a product: your own titles in a folder, and these questions about any recording.
     ask        which title is it, and where in it are we
     follow     is that title still playing at that place (needs no search, and is sure a little more often, because only one place is tried)
     confirm    the same for a place that somebody else has proposed and that may be a quarter of a second off
@@ -15,7 +15,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "versions"))
 os.environ.setdefault("OMP_NUM_THREADS", "1")   # one thread for each library, before numpy comes in
 import numpy as np
-from scipy import signal
+from scipy import fft, signal
 import v9, v10, lean   # lean: v9's votes with a tenth of the memory
 
 SR = v9.SR                                                                            # 32,000 samples a second
@@ -195,6 +195,28 @@ class Catalogue:
                     if z > pairs.get(k := frozenset((n, other)), {"evidence": 0})["evidence"]: pairs[k] = dict(title=n, at=round(t, 1), other=other, there=round(s - LEAD / SR, 1), evidence=round(float(z), 1), over=round(float(z - self.C.bar), 1))
         return sorted(pairs.values(), key=lambda p: -p["evidence"])
 
+    def kin(self, title, at):
+        """Other titles that hold the same sound as this one in the ten seconds from `at` on, each with the seconds by which its place lies later: other versions of a spot, or a second copy of it (test F37).
+        To the sample: 4 ms beside its best place a title loses some hundredths of its evidence, and versions differ by less."""
+        y, w, K = self.title(title), 1024, {}; a = int(max(0, min(at, len(y) / SR - WINDOW)) * SR); x = y[a:a + int(WINDOW * SR)] / 32768; q = ready(x)
+        for n, _, s, *_ in self.judged(v9.phases(q), [p for p in self.C.places(self.C.votes(q), 100) if p[0] != self.number[title]][:8]) if q is not None else []:
+            b, z = int(round(s * SR)) - LEAD + v9.HOP - w, self.title(n); part = np.zeros(len(x) + 2 * w); i, j = max(0, b), min(len(z), b + len(part)); part[i - b:j - b] = z[i:j]; k = fft.next_fast_len(len(part))
+            K[n] = (b + int(np.argmax(np.abs(fft.irfft(fft.rfft(part, k) * fft.rfft(x, k).conj(), k)[:2 * w + 1]))) - a) / SR
+        return K
+
+    def level(self, x, title, at, ppm=0.0):
+        """How loud the title is in x, which begins at second `at` of it, and how loud everything else is; two powers, weighted like the ear (A). In each band x is predicted from the title's last 0.4 s, because that is what a room adds.
+        What this cannot explain is the rest. So many free numbers explain a little of anything, as much as they do with the title a quarter, a half and three quarters later. A compressor and a codec leave some of the title in the rest:
+        up to 0 dB the reading is right, and it ends at about 5 dB, however loud the title is (test F37)."""
+        s, y, z, (lo, hi, f, _) = int(round(at * SR)) + v9.HOP, self.title(title), np.zeros(len(x), np.float32), v9.bins(v9.W); i, j = max(0, -s), min(len(x), len(y) - s)
+        if j > i: z[i:j] = y[s + i:s + j]
+        X, Y = v9.frames(np.asarray(x, np.float32) * 20000, v9.HOP, lo, hi), v9.frames(z, v9.HOP, lo, hi); n, m, K = *X.shape, 24; Y = Y * np.exp(2j * np.pi * ppm * 1e-6 * v9.HOP / SR * np.arange(n)[:, None] * f).astype(np.complex64)
+        def rest(Y):
+            Z = np.ascontiguousarray(np.lib.stride_tricks.sliding_window_view(np.concatenate([np.zeros((K - 1, m), Y.dtype), Y]), K, axis=0).transpose(1, 0, 2)); H = Z.conj().transpose(0, 2, 1); G = H @ Z; b = H @ X.T[:, :, None]
+            G += np.eye(K) * (np.trace(G, axis1=1, axis2=2).real[:, None, None] / K * 1e-3 + 1e-3); return p - (b.conj() * np.linalg.solve(G, b)).sum((1, 2)).real
+        p = v9.power(X).sum(0) + 1e-3; r = np.clip(rest(Y) / np.mean([rest(np.roll(Y, n * k // 4, 0)) for k in (1, 2, 3)], 0), 0, 1) * p
+        ear = (f ** 4 / ((f ** 2 + 20.6 ** 2) * np.sqrt((f ** 2 + 107.7 ** 2) * (f ** 2 + 737.9 ** 2)) * (f ** 2 + 12194 ** 2))) ** 2; return float((ear * (p - r)).sum()), float((ear * r).sum())
+
     def speaks(self, x, title, at, a, z):
         """For every 1/16 s of x, which begins at second `at` of the title: how much speaks for the title (above 0) or against it, when it surely sounds from a to z. Every quarter of a second is judged by itself, because the clocks of
         player and recorder may differ by hundreds of millionths and jump (test F33). In each band: the power that is left when the title's phases are taken off, in units of what the same title
@@ -235,24 +257,40 @@ class Catalogue:
                 a, z = (b, b + 4) if way < 0 else (e - 4, e)                             # it goes on: again from there, as the clocks drift
                 if not (r := self.follow(part(a, z), p["title"], shift + a)): return s
                 shift = r["at"] - a
+        def loud(p, n, upto):
+            """Adds up how loud the title and the rest are, ten seconds at a time."""
+            while p["done"] < upto - 1: a = p["done"]; p["done"] = min(a + WINDOW, upto); v = p["all"][n]; p["loud"] += self.level(part(a, p["done"]), n, v[0] + a, v[4])
         def close(new=None):
-            end = edge(now, now["last"] - WINDOW, 1)
+            """The play is over: the title that explains most of it, from where to where, and how loud. If several explain it equally well, the shortest: of that one the most was heard."""
+            A = now["all"]; same = [m for m, v in A.items() if v[1] > max(v[1] for v in A.values()) - v9.SURE]; n = min(same, key=lambda m: len(self.title(m))); last = max(v[3] for v in A.values()); end = float(max(edge(dict(title=m, shift=v[0]), last - WINDOW, 1) for m, v in A.items() if v[3] == last))
+            if n != now["first"]: now["start"] = min(now["start"], max(t0, edge(dict(title=n, shift=A[n][2]), now["start"], -1)))            # it may begin otherwise than the version that was believed at first
             if new and end > new["start"] + .3 and (b := max(new["start"] - 4, now["start"], t0)) < new["start"] - 1:         # both claim some seconds
-                end, start = (b + s for s in self.meet(part(b, end + 4), now["title"], new["title"], now["shift"] + b, new["shift"] + b, new["start"] - b, end - b)); new.update(start=start, begins=max(0, new["shift"] + start))
-            end = max(end, now["start"] + .1); play = dict(title=now["title"], start=round(now["start"], 2), end=round(end, 2), seconds=round(end - now["start"], 2), begins_at=round(now["begins"], 2), evidence=round(now["evidence"], 1), windows=now["windows"]); tell("end", play); return play
+                end, start = (float(b + s) for s in self.meet(part(b, end + 4), n, new["title"], A[n][0] + b, new["shift"] + b, new["start"] - b, end - b)); new.update(start=start)
+            end = max(end, now["start"] + .1); loud(now, n, end); u, r = now["loud"]
+            play = dict(title=n, start=round(now["start"], 2), end=round(end, 2), seconds=round(end - now["start"], 2), begins_at=round(max(0, A[n][2] + now["start"]), 2), level=round(float(np.clip(10 * np.log10((u + 1e-9) / (r + 1e-9)), -30, 30)), 1), evidence=round(A[n][1], 1), windows=now["windows"], also=[m for m in same if m != n]); tell("end", play); return play
         for b in blocks:
             have = np.concatenate([have, np.asarray(b, np.float32)])
             while t + WINDOW <= t0 + len(have) / SR:
-                x = part(t, t + WINDOW); kept = self.follow(x, now["title"], now["shift"] + t) if now else None
-                r = self.exact(self.hear(x), kept) if kept and now["windows"] == 1 else kept or self.ask(x, thorough, True)            # exact: the first window may have held only a second of the title, and too early for its true place
-                if r and not (now and r["title"] == now["title"] and abs(r["at"] - t - now["shift"]) < .1):                         # another title, or another place in it
-                    new = dict(title=r["title"], shift=r["at"] - t, evidence=0, windows=0); new["start"] = max(0, edge(new, t, -1)); new["begins"] = max(0, new["shift"] + new["start"])
-                    if now and new["title"] == now["title"] and (kept or abs(new["shift"] - now["shift"]) < 2 or new["start"] < edge(now, now["last"] - WINDOW, 1) - 2):
-                        if new["start"] < now["start"] + WINDOW: now.update(start=new["start"], begins=new["begins"])         # one play: some sound was lost, or a song that repeats itself was heard at the wrong place first
-                    else:
-                        if now: yield close(new)
-                        now = new; tell("start", dict(title=r["title"], start=round(now["start"], 1), at=r["at"]))
-                if r: now.update(shift=r["at"] - t, last=t + WINDOW, evidence=now["evidence"] + r["evidence"], windows=now["windows"] + 1); tell("place", dict(r, heard=t))
+                x, K, r, kept = part(t, t + WINDOW), {}, None, None
+                if now:                                                                # the title, and those that hold the same sound and explain the play nearly as well
+                    K = {q["title"]: q for q in self.every.pool.map(lambda m: self.follow(x, m, now["all"][m][0] + t), now["all"]) if q}; kept = K.pop(now["title"], None)
+                    r = self.exact(self.hear(x), kept) if kept and now["windows"] == 1 else kept or max(K.values(), key=lambda q: q["evidence"], default=None)            # exact: the first window may have held only a second of the title, and too early for its true place
+                if r := r or self.ask(x, thorough, True):
+                    n, shift = r["title"], r["at"] - t
+                    if now and n not in now["all"] and abs(shift - now["shift"]) < 1: now["all"][n] = [shift, 0.0, shift, 0, 0]                       # the same second of another title: a second copy of it, and the same play
+                    if not now or n not in now["all"] or abs(shift - now["all"][n][0]) >= .1:                                                   # another title, or another place in it
+                        new = dict(title=n, first=n, shift=shift, windows=0, loud=np.zeros(2), all={m: [shift + d, 0.0, shift + d, 0, 0] for m, d in {n: 0, **self.kin(n, r["at"])}.items()}); new["start"] = new["done"] = max(0, edge(new, t, -1))
+                        one = now and n == now["title"] and (kept or abs(shift - now["shift"]) < 2 or new["start"] < edge(now, now["last"] - WINDOW, 1) - 2)        # still the same play
+                        if one and new["start"] >= now["start"] + WINDOW: loud(now, n, min(now["last"], new["start"])); now["done"] = new["start"]; now["all"][n][0] = shift        # some sound was lost, and it goes on at another place
+                        else:
+                            if one: now.update(start=new["start"], done=new["start"], all=new["all"])                            # a song that repeats itself was heard at the wrong place first
+                            else:
+                                if now: yield close(new)
+                                now = new; tell("start", dict(title=n, start=round(now["start"], 1), at=r["at"]))
+                            K = {q["title"]: q for q in self.every.pool.map(lambda m: self.follow(x, m, now["all"][m][0] + t), now["all"]) if q}; r = K.pop(n, r)            # all from the same start, or a version loses by some milliseconds
+                    for m, q in {**K, n: r}.items(): v = now["all"][m]; v[0], v[1], v[3], v[4] = q["at"] - t, v[1] + q["evidence"], t + WINDOW, q["ppm"]
+                    best = max(now["all"], key=lambda m: now["all"][m][1]); now.update(title=best, shift=now["all"][best][0], last=t + WINDOW, windows=now["windows"] + 1, all={m: v for m, v in now["all"].items() if v[1] > .9 * now["all"][best][1] - 4 * v9.SURE}); tell("place", dict({**K, n: r}.get(best, r), heard=t))
+                    if t - now["done"] > 60: loud(now, best, t)
                 elif now and t + WINDOW - now["last"] > gap: yield close(); now = None
                 t += STEP if now else WINDOW                                         # nothing plays: no sound is asked twice
             keep = min(t, now["last"] - 6 if now else t) - 110                         # what edges may still need
@@ -316,6 +354,6 @@ def written(plays, form, name="recording"):
         q = lambda t: t.replace('"', "'").replace("\n", " "); return f'FILE "{q(name)}" WAVE\n' + "".join(f'  TRACK {i:02d} AUDIO\n    TITLE "{q(p["title"])}"\n    INDEX 01 {int(p["start"] // 60):02d}:{int(p["start"] % 60):02d}:{int(p["start"] % 1 * 75):02d}\n' for i, p in enumerate(plays, 1))
     if form == "srt": return "".join(f"{i}\n{clock(p['start'], ',')} --> {clock(p['end'], ',')}\n{p['title']}\n\n" for i, p in enumerate(plays, 1))
     import csv, io
-    f = io.StringIO(); w = csv.writer(f); w.writerow(["title", "start", "end", "seconds", "begins at second of the title", "evidence in nats", "windows"])
-    for p in plays: w.writerow([("'" if p["title"][:1] in "=+-@\t\r" else "") + p["title"], clock(p["start"]), clock(p["end"]), p["seconds"], p["begins_at"], p["evidence"], p["windows"]])          # ' : a title must not become a formula in a spreadsheet
+    f = io.StringIO(); w = csv.writer(f); w.writerow(["title", "start", "end", "seconds", "begins at second of the title", "dB over everything else", "evidence in nats", "windows", "could also be"])
+    for p in plays: w.writerow([("'" if p["title"][:1] in "=+-@\t\r" else "") + p["title"], clock(p["start"]), clock(p["end"]), p["seconds"], p["begins_at"], p["level"], p["evidence"], p["windows"], "; ".join(p["also"])])          # ' : a title must not become a formula in a spreadsheet
     return f.getvalue()
