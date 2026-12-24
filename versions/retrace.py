@@ -8,7 +8,8 @@ import math
 import subprocess
 
 import numpy as np
-from scipy.ndimage import maximum_filter, uniform_filter
+from scipy.ndimage import maximum_filter, uniform_filter, uniform_filter1d
+from scipy.signal import resample_poly
 
 SR = 16000
 HOP = 160                          # 10 ms frames
@@ -58,8 +59,8 @@ COMMON = 0.8                       # keys with more entries than this per indexe
 STEP_TOL = 9.0                     # dB: v4's MAG_TOL
 TOP = 20                           # tracks to line up with the query
 PERIOD, ROUNDS = (0.08, 3.0), 3    # s: repeats at these periods do not count, one period per round. Forty equal ticks are one piece of evidence
-NEAR, SOUND = 1.0, 1.3             # dB, and what _levels() must reach for the verdict "same sound"
 FOUND = (10, 0.1)                  # peaks that must sit on the track's peaks: 10, and a tenth of all that count
+SAME = 0.2                         # v6: what same_sound() must reach
 
 
 def decode(path, sr=SR):
@@ -301,18 +302,16 @@ def recognise(index, p, dur):
     margin    peaks lined up beyond what FOUND asks for,
     verdict   certified: this recording, or a mix made from it; v3 must say so
               too, since each rule stops wrong answers that the other lets
-              through. same sound: sound of this recording is in the query. A
-              phone in a room does not hide that, but two songs over one
-              backing track share sound too. found: the same notes at the same
-              times, so this music or the same parts played again. none."""
+              through. found: the same notes at the same times. That is this
+              music, or the same parts played again; the levels do not tell
+              which (a phone in a room blurs them). none."""
     sure = [c["track"] for c in identify(index, p, dur)[:1] if c["verdict"] == "certified"]
     tq, _, hit = _hits(index, p, dur, STEP_TOL, ASK, COMMON)
     count = _news(p[0], p[1])
     cands = [_line_up(index, hit, tq, p, c, count) for c in _vote(index, hit, tq, TOP)]
     for c in cands:
         c["margin"] = (c["coverage"] - FOUND[1]) * c["inside"] - FOUND[0] if c["inside"] >= INSIDE else -math.inf
-        c["verdict"] = ("none" if c["margin"] < 0 else "certified" if c["strict"] >= STRICT and c["track"] in sure
-                        else "same sound" if c["levels"] >= SOUND else "found")
+        c["verdict"] = "none" if c["margin"] < 0 else "certified" if c["strict"] >= STRICT and c["track"] in sure else "found"
     return sorted(cands, key=lambda c: (c["verdict"] == "certified", c["margin"]), reverse=True)
 
 
@@ -340,11 +339,10 @@ def _line_up(index, hit, tq, p, c, count=True):
     coverage  share of query peaks that sit on its peaks,
     strict    the same, counting only peaks whose level fits too,
     inside    query peaks that fall within the track,
-    levels    how well the levels of the matched peaks agree, see _levels(),
     pieces    the lines that explain the query: more than one after a cut, a
               loop or a speed ramp."""
     t, k, g = p
-    c.update(coverage=0.0, strict=0.0, inside=0, levels=0.0, pieces=[])
+    c.update(coverage=0.0, strict=0.0, inside=0, pieces=[])
     P = index.peaks[c["track"]]
     mine = index.track[hit[1]] == c["track"]
     hit = tuple(v[mine] for v in hit)
@@ -368,7 +366,6 @@ def _line_up(index, hit, tq, p, c, count=True):
     c["inside"] = int(((tr >= P[0, 0]) & (tr <= P[-1, 0]) & count).sum())
     fits = np.zeros(len(t), bool)
     fits[on] = np.abs(_level_error(k[on], g[on] - P[ref[on], 2])) <= LEVEL_TOL
-    c["levels"] = _levels(P[ref[on], 1], g[on], P[ref[on], 2])
     for name, n in (("coverage", (on & count).sum()), ("strict", (fits & count).sum())):
         c[name] = float(max(n - SWITCH * len(cuts), 0) / max(c["inside"], 1))
     c["pieces"] = [{"start": float(t[a]), "end": float(t[b - 1]), **{f: lines[path[a]][f] for f in ("speed", "semitones", "ref_start")}}
@@ -390,29 +387,6 @@ def _path(on, cost):
     for i in range(n - 1, -1, -1):
         path[i], j = j, back[i, j]
     return path
-
-
-def _levels(k, q, r):
-    """Do the levels q of matched query peaks move like the levels r of the track's peaks at pitch bins k? A room changes each
-    pitch by its own fixed amount, up to 10 dB apart from the next one, so each pitch's mean is taken out first. Returns the sum
-    of two lower 95% bounds, 2 at best: the correlation of what is left, and how often the two sides agree within NEAR dB, as a
-    share of what is possible beyond chance. Chance is what the other matched peaks of the same pitch would give."""
-    h = np.rint(k / 1.5).astype(int)   # half a semitone
-    many = np.bincount(h)[h] > 1 if len(h) else np.zeros(0, bool)
-    h, q, r = h[many], q[many].astype(float), r[many].astype(float)
-    free = len(h) - len(np.unique(h))
-    if free < 8:
-        return 0.0
-    n = np.bincount(h)
-    q, r = (v - (np.bincount(h, v) / np.maximum(n, 1))[h] for v in (q, r))
-    rho = (q @ r) / math.sqrt((q @ q) * (r @ r) + 1e-9)
-    rho = math.tanh(math.atanh(min(rho, 0.9999)) - 1.645 / math.sqrt(free - 2))
-    n = n[h]
-    near = np.mean(np.abs(q - r) * np.sqrt(n / (n - 1)) <= NEAR)
-    others = ((h[:, None] == h) & ~np.eye(len(h), dtype=bool)) / (n - 1)[:, None]
-    chance = ((np.abs(q[:, None] - r) <= NEAR) * others).sum() / len(h)
-    near -= 1.645 * math.sqrt(max(near * (1 - near), 0.02) / free)
-    return float(rho + max((near - chance) / (1 - chance + 1e-3), -1.0))
 
 
 def _level_error(k, d):
@@ -558,3 +532,120 @@ def _certify(index, hit, tq, sq):
         p["bits_now"] = p.pop("log_e") / math.log(2)
         p["bits_needed"] = CERT_BITS
     return props
+
+
+def same_sound(q, r):
+    """Does the query q hold recorded sound of the track r? Audio, mono at SR. SAME or more is a yes, about 0 is chance.
+
+    recognise() knows which notes sound when, and another band may play the same notes. A speaker, a room and a phone
+    are one fixed filter: it may turn the phase of a frequency by any angle, but always by the same one. So the query is
+    laid over the waveform of the track, and each moment of 128 ms is asked whether the phase between the two is, in
+    each frequency, the one found at all moments more than 1 s away. A filter cannot take away one note and leave the
+    next, so a frequency in which the query stays 10 dB under its due counts as -1. The answer is a mean cosine over the
+    frequencies in which the track is loud at that moment, taken
+    - in the weakest quarter of moments, since two songs with like drums agree at the hits, a recording all the time,
+    - less the same 50 and 100 ms beside the right place, since steady tones agree anywhere.
+    For a track played as it is, faster or slower. Changing only tempo or only pitch scrambles the phases and gives 0,
+    and so does a track that recognise() does not find in the query."""
+    index = Index(cap=CAP)
+    index.add_audio("", r)
+    c = recognise(index.build(), peaks(cqt(q), QUERY_PER_S), len(q) / SR)[:1]
+    if not c or c[0]["verdict"] == "none":
+        return 0.0
+    return _locked(q, r, max(c[0]["pieces"], key=lambda w: w["end"] - w["start"]))
+
+
+def _locked(q, r, w):
+    """same_sound() for one line-up w, a piece of recognise(). Only the part where both have sound, at most 60 s of it."""
+    a, s = w["ref_start"], w["speed"]                 # track time = a + s * query time
+    first = int(max(w["start"], -a / s) * SR)
+    last = min(int(min(w["end"], (len(r) / SR - a) / s) * SR), len(q), first + 60 * SR)
+    if last - first < 2 * SR:
+        return 0.0
+    lo = int((a + s * first / SR - 0.5) * SR)
+    x = np.zeros(int(s * (last - first)) + SR, np.float32)
+    x[max(-lo, 0):][:len(r) - max(lo, 0)] = r[max(lo, 0):][:len(x) - max(-lo, 0)]
+    x = resample_poly(x, 8, 1)                        # fine enough to read it at any speed by taking the nearest sample
+
+    def read(at, speed, n):
+        """n samples of the track from each time in at, played speed times as fast."""
+        i = np.rint((at[:, None] + speed * np.arange(n) / SR - lo / SR) * 8 * SR).astype(int)
+        return x[np.clip(i, 0, len(x) - 1)]
+
+    i = np.arange(first, last - SR + 1, SR // 2)      # pieces of 1 s, to find the exact place and speed
+    t, cut = i / SR, q[i[:, None] + np.arange(SR)] * np.hanning(SR)
+
+    def delays(speed, reach):
+        """How far off the line each piece fits best, by whitened cross-correlation, in s of the query; and how well."""
+        n = SR + 2 * reach
+        f = np.fft.rfftfreq(n, 1 / SR)
+        C = np.fft.rfft(read(a + s * t - speed * reach / SR, speed, n)) * np.conj(np.fft.rfft(cut, n)) * ((f >= 200) & (f <= 5000))
+        c = np.abs(np.fft.irfft(C / (np.abs(C) + 1e-6 * np.abs(C).max(1, keepdims=True) + 1e-30), n)[:, :2 * reach + 1])
+        return (c.argmax(1) - reach) / SR, c.max(1).mean()
+
+    tried = []
+    for speed in s * (1 + np.arange(-3, 4) * 0.001):
+        d, height = delays(speed, SR // 20)
+        on = _straight(t, d, 0.004)
+        tried.append((on.sum(), height, speed, d, on))
+    n, _, speed, d, on = max(tried, key=lambda z: z[:2])
+    for again in range(3):
+        if on.sum() < 3:
+            return 0.0
+        b, c = np.polyfit(t[on], d[on], 1)
+        a, s = a + speed * c, s + speed * b
+        if again < 2:
+            speed = s
+            d = delays(speed, SR // 100)[0]
+            on = _straight(t, d, 0.0003)
+    # the song may start or stop inside the query: keep the stretch with the most pieces on the line, off ones count against it
+    run = np.r_[0, np.cumsum(np.where(on, 1, -1))]
+    end = (run - np.minimum.accumulate(run)).argmax()
+    start = run[:end + 1].argmin()
+    if end - start >= 9:                              # 9 pieces are 5 s; less says little, so then all of it is asked
+        first, last = i[start], i[end - 1] + SR
+
+    n, f = 2048, np.fft.rfftfreq(2048, 1 / SR)
+    i, band, hann = np.arange(first, last - n, n // 2), (f >= 300) & (f <= 4000), np.hanning(n)
+    t, Q = i / SR, np.fft.rfft(q[i[:, None] + np.arange(n)] * hann)[:, band]
+    far, turn = (np.abs(t[:, None] - t) > 1).astype(float), 2j * np.pi * t[:, None] * f[band]
+
+    def track(beside):
+        return np.fft.rfft(read(a + s * t + beside, s, n) * hann)[:, band]
+
+    # loud: 10 dB over its own floor in that frequency, and not 20 dB under the usual level around that frequency
+    X = np.abs(track(0))
+    loud = (X >= 3 * np.quantile(X, 0.2, axis=0)) & (X >= 0.1 * np.sqrt(uniform_filter1d((X ** 2).mean(0), 25)))
+    cells = np.maximum(loud.sum(1), 0.03 * loud.shape[1])
+
+    def phases(T):
+        U = Q * np.conj(T) * loud
+        return U / (np.abs(U) + 1e-30)
+
+    def agree(beside):
+        T = track(beside)
+        U = phases(T) * drift
+        S = far @ U
+        c = (U * np.conj(S) / (np.abs(S) + 1e-30)).real
+        # the level the query should have, by the filter as the other moments show it; a whole moment may be turned down, as music is under speech
+        level = np.abs(Q) * loud
+        due = np.abs(far @ (U * level * np.abs(T))) / (far @ (np.abs(T) ** 2 * loud) + 1e-30) * np.abs(T) * loud
+        down = np.minimum(1, np.sqrt((level ** 2).sum(1) / ((due ** 2).sum(1) + 1e-30)))
+        c[loud & (level < 0.3 * down[:, None] * due)] = -1
+        return np.quantile(c.sum(1) / cells, 0.25)
+
+    # 10 millionths of speed are half a wave after 10 s at 4 kHz, so the phases themselves have the last word on the speed
+    U = phases(track(0))
+    drift = max((np.exp(turn * ppm * 1e-6) for ppm in range(-30, 31, 3)), key=lambda z: np.abs((U * z).sum(0)).sum())
+    return float(agree(0) - max(0, *(agree(d) for d in (-0.1, -0.05, 0.05, 0.1))))
+
+
+def _straight(t, y, slope, tol=0.0004):
+    """Which points (t, y) lie within tol of the straight line through two of them that has the most, up to that slope."""
+    i, j = np.triu_indices(len(t), 1)
+    b = (y[j] - y[i]) / (t[j] - t[i])
+    ok = np.abs(b) <= slope
+    if not ok.any():
+        return np.zeros(len(t), bool)
+    on = np.abs(y - y[i[ok], None] - b[ok, None] * (t - t[i[ok], None])) <= tol
+    return on[on.sum(1).argmax()]
