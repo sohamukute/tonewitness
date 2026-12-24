@@ -1,0 +1,11 @@
+artist,edited_title,alpha_len,resample_st,profile_st,profile_moved,aligned,verdict,bits,coverage,top1_is_original,speed,semitones,ref_start,kind,wrong_certified
+"moody, Shiloh Dynasty & sped up",Novacaine (Sad Song) [speed up],0.8259,-3.31,-6.07,True,False,none,0.0,0.0,True,,,,,
+Fly By Nightcore & Mae Bloom,Girls Like You (Sped Up Version),1.0,0.0,0.0,,True,certified,19742.0,0.744,True,1.0,0.0,-0.0,none,
+Fly By Nightcore & Alex Goot,Closer (Sped Up Version),1.0,0.0,0.0,,True,certified,17715.6,0.744,True,1.0,-0.0,-0.0,none,
+ANIZYZ & Mqx,Broken Heart (Sped Up Version),1.0461,0.78,0.77,True,True,partial,7578.8,0.229,True,1.0436,0.78,2.075,resample,
+Kenya Grace,Meteor (Sped Up),1.0,0.0,0.7,,False,none,0.0,0.0,True,,,,,
+Nemzzz,FYP (sped up),1.0449,0.76,0.73,True,True,certified,6375.1,0.545,True,1.0447,0.76,1.929,resample,
+Jade LeMac,Constellations (Sped Up),1.0484,0.82,3.0,True,False,none,0.0,0.0,False,,,,,
+!NFNX,NAGONA (Sped Up),1.0492,0.83,0.83,True,True,certified,5482.9,0.677,True,1.0492,0.83,1.474,resample,
+Laura Ehio,Pompous (Sped Up Version),0.9625,-0.66,1.5,True,True,certified,1816.1,0.527,True,1.0896,1.5,4.221,resample,
+Fly By Nightcore,Bad Liar (Sped Up Version),1.0,0.0,0.0,,True,certified,18397.7,0.716,True,1.0,0.0,0.0,none,

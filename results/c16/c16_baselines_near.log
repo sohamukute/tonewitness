@@ -1,0 +1,8 @@
+Fly By Nightcore & Mae B x1.000 none {'retrace': True, 'pair': True, 'chroma': np.True_} chroma best 1.000 at own
+Fly By Nightcore & Alex  x1.000 none {'retrace': True, 'pair': True, 'chroma': np.True_} chroma best 1.000 at own
+ANIZYZ & Mqx x1.044 resample {'retrace': True, 'pair': False, 'chroma': False} chroma best 0.634 at other
+Nemzzz x1.045 resample {'retrace': True, 'pair': False, 'chroma': np.False_} chroma best 0.637 at own
+!NFNX x1.049 resample {'retrace': True, 'pair': False, 'chroma': np.False_} chroma best 0.694 at own
+Laura Ehio x1.090 resample {'retrace': True, 'pair': False, 'chroma': False} chroma best 0.632 at other
+Fly By Nightcore x1.000 none {'retrace': True, 'pair': True, 'chroma': np.True_} chroma best 1.000 at own
+real sped-up releases, 10 s overlapping windows, n=7: retrace 7/7, pair 3/7, chroma 3/7
