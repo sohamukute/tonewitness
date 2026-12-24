@@ -1,0 +1,28 @@
+140 pairs, 0 unusable, 10 share sound (one take released twice, or a mix of it):
+  certified 2 of 8, highest strict 0.36 at 205 votes, speed 1.000, -0.00 semitones; shared 0.34, passage 34.6: Control Alt Deus, You Are Dead [Demo 2008] 091032 | You Are Dead [Made of Fire] 090627
+  certified 0 of 8, highest strict 0.15 at 8 votes, speed 1.001, +0.00 semitones; shared 0.59, passage 20.8: Ami Dang, Treasure [Live at WFMU on Talk's Cheap with Jason Sigal on August, 18, 2011] 052874 | Treasure [Hukam] 042709
+  certified 0 of 8, highest strict 0.08 at 6 votes, speed 1.009, +0.03 semitones; shared 0.90, passage 27.0: Anamanaguchi, Helix Nebula [Live at WFMU on Beastin' the Airwaves with Keili on July 17 2011] 051125 | Helix Nebula [Party in Space] 044804
+  certified 8 of 8, highest strict 0.75 at 306 votes, speed 1.000, -0.00 semitones; shared 0.93, passage 54.9: Ergo Phizmiz, Bob the Builder [Paleolithic Serenade: Live Recordings 2013-14] 106822 | Bob the Builder [Timperley Rhapsodies: Music for Frank Sidebottom] 103756
+  certified 0 of 8, highest strict 0.26 at 178 votes, speed 1.000, -0.01 semitones; shared 0.68, passage 50.0: Tha Silent Partner, Starksy (Featuring Seti A.K.A. K9) [Tha Complete Platters Sessions XE] 027746 | Starksy (Two Oh One Oh Remake) (Featuring Seti A.K.A. K9) [Starksy (Featuring Seti A.K.A. K9)] 028053
+  certified 0 of 8, highest strict 0.13 at 12 votes, speed 1.001, -0.02 semitones; shared 0.54, passage 34.7: Anamanaguchi, Sting Operation [Live at WFMU on Beastin' the Airwaves with Keili on July 17 2011] 051126 | Sting Operation [Power Supply] 037622
+  certified 0 of 8, highest strict 0.02 at 3 votes, speed 1.173, +0.02 semitones; shared 0.46, passage 40.8: When We Live, Frozen In Time [When We Live] 148984 | Frozen In Time (Feat.Alexander Wieser) [Frozen In Time/The Abyss] 148451
+  certified 2 of 8, highest strict 0.35 at 85 votes, speed 1.000, -0.00 semitones; shared 0.34, passage 38.8: Limbs Bin, Primitive Response (Demo) [Primitive Response] 068834 | Primitive Response [Primitive Response] 068828
+  certified 8 of 8, highest strict 0.49 at 83 votes, speed 0.999, +0.00 semitones; shared 0.52, passage 49.8: Pregnant, Kid Need (Demo) [Return to Dope Mountain] 094130 | Kid Need [John Raw] 111003
+  certified 0 of 8, highest strict 0.08 at 5 votes, speed 1.009, +0.01 semitones; shared 0.61, passage 13.7: Starscream, Future, And It Doesnt Work [Live at WFMU on Beastin' The Airwaves! with Keili on October 16, 2011] 054967 | Future, and It Doesn't Work [Future, and It Doesn't Work] 021555
+
+counted: 130 pairs, 78 artists; both clips play the same passage in 60 (needed: 50)
+certified: 0 pairs (95% bound 2.3% per pair); among those with the same passage 0 of 60
+  all counted pairs, 10 s: 780 queries, {'none': 780}; votes p99 8, highest [16, 13, 12, 10]; highest strict with enough votes []
+  all counted pairs, 30 s: 260 queries, {'none': 260}; votes p99 9, highest [15, 13, 9, 9]; highest strict with enough votes []
+  same passage, 10 s: 360 queries, {'none': 360}; votes p99 9, highest [16, 13, 12, 10]; highest strict with enough votes []
+  same passage, 30 s: 120 queries, {'none': 120}; votes p99 12, highest [15, 13, 9, 9]; highest strict with enough votes []
+
+most votes without a certificate:
+  16 votes, coverage 0.25, strict 0.10, speed 1.117, -0.02 semitones; shared 0.00, passage 44.8: Circus Marcus, La tapa del jueves [Kalimba session, 2016-05-07] 136898 | La tapa del jueves [La tapa del día] 110205
+  9 votes, coverage 0.42, strict 0.31, speed 1.005, +0.19 semitones; shared 0.00, passage 19.6: The Scallions, Memories Are Made of This (Demo) [Agony Through Ceremony XE] 077597 | Memories Are Made of This [netBloc Vol. 39: Antididonai] 072473
+  9 votes, coverage 0.20, strict 0.07, speed 0.994, +0.05 semitones; shared 0.00, passage 27.5: Control Alt Deus, (She is) Made of Fire (Live) [Demo 2008] 091034 | (She is) Made of Fire [Made of Fire] 090630
+  8 votes, coverage 0.03, strict 0.01, speed 0.999, +0.03 semitones; shared 0.00, passage 34.7: Spitfire Parade, Advantages [PBS Live to Air] 043641 | Advantages [Now] 043645
+  7 votes, coverage 0.09, strict 0.01, speed 0.967, -0.01 semitones; shared 0.00, passage 30.3: Peacock Ball, Dead Man [Live in Radio Bunker 15.03.2014] 109180 | Dead Man [Dž (official album 2015)] 113692
+  6 votes, coverage 0.04, strict 0.03, speed 1.049, -0.01 semitones; shared 0.00, passage 17.9: Prince Rama, Rest in Peace (Live at WFMU Record Fair) [Live at the WFMU Record Fair, Oct 29th 2011] 055960 | Rest In Peace [Trust Now] 053441
+  6 votes, coverage 0.12, strict 0.08, speed 1.081, +0.10 semitones; shared 0.00, passage 11.3: Measles Mumps Rubella, Zusammen mit Motown [Live at WFMU on Terre T's Show on 11/1/2003] 017322 | Zusammen Mit Motown [Self Titled 7"] 017862
+  6 votes, coverage 0.04, strict 0.00, speed 1.278, -0.04 semitones; shared 0.00, passage 26.0: The Woolen Men, West Coast [Live from the Banana Stand] 057229 | West Coast [The Hair Of The Night] 058222
