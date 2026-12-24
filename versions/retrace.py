@@ -52,7 +52,13 @@ LINES, SWITCH = 8, 2               # lines tried on the track; covered peaks tha
 LEVEL_TOL = 1.5                    # dB, after a smooth EQ curve
 STRICT, INSIDE = 0.3, 40           # share of peaks needed, and how many must fall inside the reference
 
-_IB, _IC = np.triu_indices(FAN, 1)
+# v4 rule: v3's index, asked harder, for queries full of noise, such as a phone in a room
+ASK = 10                           # partners per query peak
+COMMON = 0.8                       # keys with more entries than this per indexed track (or 400 in all) are skipped: much work, little news
+STEP_TOL = 9.0                     # dB: v4's MAG_TOL
+TOP = 20                           # tracks to line up with the query
+PERIOD, ROUNDS = (0.08, 3.0), 3    # s: repeats at these periods do not count, one period per round. Forty equal ticks are one piece of evidence
+FOUND = (10, 0.1)                  # peaks that must sit on the track's peaks: 10, and a tenth of all that count
 
 
 def decode(path, sr=SR):
@@ -117,26 +123,27 @@ def peaks(S, per_s=REF_PER_S):
     return t[o], kb[o], S[k, f][o]
 
 
-def _partners(t, k):
-    """Up to FAN later peaks per anchor, within DT_MAX and F_MAX; -1 pads."""
-    out = np.full((len(t), FAN), -1)
+def _partners(t, k, fan=FAN):
+    """Up to fan later peaks per anchor, within DT_MAX and F_MAX; -1 pads."""
+    out = np.full((len(t), fan), -1)
     ends = np.searchsorted(t, t + DT_MAX, "right")
     for a in range(len(t)):
         nxt = np.arange(a + 1, ends[a])
-        nxt = nxt[np.abs(k[nxt] - k[a]) <= F_MAX][:FAN]
+        nxt = nxt[np.abs(k[nxt] - k[a]) <= F_MAX][:fan]
         out[a, : len(nxt)] = nxt
     return out
 
 
-def triplets(t, k, g):
+def triplets(t, k, g, fan=FAN):
     """Keys from an anchor and two of its partners: two frequency differences
     and a ratio of time gaps, all unchanged by resampling, time stretch and
     pitch shift. Returns key, anchor time, anchor bin, span (t_c - t_a) and
     the two level steps g_b - g_a, g_c - g_a in dB, which carry the timbre
     and mix of this recording (checked at query time, not hashed)."""
-    P = _partners(t, k)
-    A = np.repeat(np.arange(len(t)), len(_IB))
-    b, c = P[:, _IB].ravel(), P[:, _IC].ravel()
+    P = _partners(t, k, fan)
+    ib, ic = np.triu_indices(fan, 1)
+    A = np.repeat(np.arange(len(t)), len(ib))
+    b, c = P[:, ib].ravel(), P[:, ic].ravel()
     ok = (b >= 0) & (c >= 0)
     A, b, c = A[ok], b[ok], c[ok]
     span = t[c] - t[A]
@@ -208,9 +215,11 @@ class Index:
         self.dur, self._parts = np.asarray(self.dur), []
         return self
 
-    def lookup(self, qkey):
+    def lookup(self, qkey, common=None):
         lo = np.searchsorted(self.key, qkey, "left")
         cnt = np.searchsorted(self.key, qkey, "right") - lo
+        if common is not None:
+            cnt[cnt > common * max(len(self.names), 500)] = 0
         qi = np.repeat(np.arange(len(qkey)), cnt)
         ei = np.arange(cnt.sum()) + np.repeat(lo - np.cumsum(cnt) + cnt, cnt)
         return qi, ei
@@ -247,13 +256,16 @@ def query(index, x, top=5, certify=True, mag_tol=MAG_TOL):
     return out
 
 
-def _hits(index, p, dur, mag_tol=MAG_TOL):
+def _hits(index, p, dur, mag_tol=MAG_TOL, fan=FAN, common=None):
     """Look up every key of the query peaks p. Returns the anchor time and span
     of each key and, per hit: query entry, index entry, pitch shift in bins,
     log speed and the reference time of the query's midpoint."""
-    key, tq, kq, sq, g1, g2 = index.keyfn(*p)
+    key, tq, kq, sq, g1, g2 = index.keyfn(*p) if fan == FAN else triplets(*p, fan)
     tmid = dur / 2
-    qi, ei = index.lookup(key)
+    qi, ei = index.lookup(key, common)
+    if index.invariant and mag_tol is not None:
+        ok = (np.abs(g1[qi] - index.g1[ei]) <= mag_tol) & (np.abs(g2[qi] - index.g2[ei]) <= mag_tol)
+        qi, ei = qi[ok], ei[ok]
     if index.invariant:
         m = kq[qi] - index.ka[ei]
         la = np.log(index.span[ei] / sq[qi])
@@ -261,31 +273,77 @@ def _hits(index, p, dur, mag_tol=MAG_TOL):
         m, la = np.zeros(len(qi)), np.zeros(len(qi))
     c = index.ta[ei] + np.exp(la) * (tmid - tq[qi])  # ref time of the query's midpoint
     ok = (np.abs(m) <= M_MAX) & (np.abs(la) <= LA_MAX)
-    if index.invariant and mag_tol is not None:
-        ok &= (np.abs(g1[qi] - index.g1[ei]) <= mag_tol) & (np.abs(g2[qi] - index.g2[ei]) <= mag_tol)
     return tq, sq, tuple(v[ok] for v in (qi, ei, m, la, c))
 
 
 def identify(index, p, dur):
     """v3 rule. index: built with cap=CAP; p: query peaks from peaks(cqt(x),
-    QUERY_PER_S); dur: query length in seconds. Returns the best tracks, best
-    first. The first also gets:
-    coverage  share of query peaks that sit on its peaks,
-    strict    the same, counting only peaks whose level fits too,
-    pieces    the lines that explain the query: more than one after a cut, a
-              loop or a speed ramp,
-    verdict   certified: this recording. partial: this music, but another
-              recording or a damaged copy. none."""
-    t, k, g = p
-    tq, sq, hit = _hits(index, p, dur)
+    QUERY_PER_S); dur: query length in seconds. Returns the best tracks by
+    votes, best first. The first also gets what _line_up() adds and
+    verdict   certified: this recording, or a mix made from it. partial: a
+              damaged copy, or music that shares parts with it. none."""
+    tq, _, hit = _hits(index, p, dur)
     cands = _vote(index, hit, tq, 5)
     if not cands:
         return []
-    c = cands[0]
-    c.update(coverage=0.0, strict=0.0, inside=0, pieces=[], verdict="none",
-             votes_needed=VOTES + max(0.0, math.log2(index.dur.sum() / VOTES_AT)))
+    c = _line_up(index, hit, tq, p, cands[0])
+    c.update(verdict="none", votes_needed=VOTES + max(0.0, math.log2(index.dur.sum() / VOTES_AT)))
+    if c["score"] >= c["votes_needed"] and c["inside"] >= INSIDE and c["coverage"] >= PARTIAL_COVER:
+        c["verdict"] = "certified" if c["strict"] >= STRICT else "partial"
+    return cands
+
+
+def recognise(index, p, dur):
+    """v4 rule, same index and arguments as identify(). Votes only pick TOP
+    tracks; the order and the verdict come from how many of the query's peaks
+    line up with each, repeats left out. Each track gets what _line_up() adds,
+    margin    peaks lined up beyond what FOUND asks for,
+    verdict   certified: this recording, or a mix made from it; v3 must say so
+              too, since each rule stops wrong answers that the other lets
+              through. found: the same notes at the same times. That is this
+              music, or the same parts played again; the levels do not tell
+              which (a phone in a room blurs them). none."""
+    sure = [c["track"] for c in identify(index, p, dur)[:1] if c["verdict"] == "certified"]
+    tq, _, hit = _hits(index, p, dur, STEP_TOL, ASK, COMMON)
+    count = _news(p[0], p[1])
+    cands = [_line_up(index, hit, tq, p, c, count) for c in _vote(index, hit, tq, TOP)]
+    for c in cands:
+        c["margin"] = (c["coverage"] - FOUND[1]) * c["inside"] - FOUND[0] if c["inside"] >= INSIDE else -math.inf
+        c["verdict"] = "none" if c["margin"] < 0 else "certified" if c["strict"] >= STRICT and c["track"] in sure else "found"
+    return sorted(cands, key=lambda c: (c["verdict"] == "certified", c["margin"]), reverse=True)
+
+
+def _news(t, k):
+    """The query peaks that do not repeat the same pitch one period earlier. Each round leaves out one period, the one
+    that repeats most of the peaks left. A steady tick fits any other steady tick at some speed and pitch, however
+    long it runs."""
+    left = np.ones(len(t), bool)
+    d = t[:, None] - t
+    i, j = np.nonzero((d >= PERIOD[0]) & (d <= PERIOD[1]) & (np.abs(k[:, None] - k) <= 1))
+    for _ in range(ROUNDS):
+        both = left[i] & left[j]
+        if not both.any():
+            break
+        i, j = i[both], j[both]
+        lag = d[i, j]
+        n = np.convolve(np.bincount(np.rint(lag * FPS).astype(int)), np.ones(3), "same")
+        left[i[np.abs(lag - n.argmax() / FPS) <= 0.02]] = False
+    return left
+
+
+def _line_up(index, hit, tq, p, c, count=True):
+    """Lay the query's peaks p over the peaks of track c with up to LINES lines
+    from its hits. count: which query peaks count, all by default. Adds to c:
+    coverage  share of query peaks that sit on its peaks,
+    strict    the same, counting only peaks whose level fits too,
+    inside    query peaks that fall within the track,
+    pieces    the lines that explain the query: more than one after a cut, a
+              loop or a speed ramp."""
+    t, k, g = p
+    c.update(coverage=0.0, strict=0.0, inside=0, pieces=[])
     P = index.peaks[c["track"]]
-    hit = tuple(v[index.track[hit[1]] == c["track"]] for v in hit)
+    mine = index.track[hit[1]] == c["track"]
+    hit = tuple(v[mine] for v in hit)
     lines = []
     while len(lines) < LINES and len(hit[0]) >= 3:
         w = _vote(index, hit, tq, 1)[0]
@@ -297,21 +355,20 @@ def identify(index, p, dur):
         lines.append(w)
         hit = tuple(v[~on] for v in hit)
     if not lines:
-        return cands
+        return c
     tr = np.array([w["speed"] * t + w["ref_start"] for w in lines])
     ref = np.array([_match(P, x, k - w["m0"]) for x, w in zip(tr, lines)])
     path, at = _path(ref >= 0, SWITCH), np.arange(len(t))
     ref, tr = ref[path, at], tr[path, at]
     on, cuts = ref >= 0, np.flatnonzero(np.diff(path)) + 1
-    c["inside"] = int(((tr >= P[0, 0]) & (tr <= P[-1, 0])).sum())
-    fits = np.abs(_level_error(k[on], g[on] - P[ref[on], 2])) <= LEVEL_TOL
-    for name, n in (("coverage", on.sum()), ("strict", fits.sum())):
+    c["inside"] = int(((tr >= P[0, 0]) & (tr <= P[-1, 0]) & count).sum())
+    fits = np.zeros(len(t), bool)
+    fits[on] = np.abs(_level_error(k[on], g[on] - P[ref[on], 2])) <= LEVEL_TOL
+    for name, n in (("coverage", (on & count).sum()), ("strict", (fits & count).sum())):
         c[name] = float(max(n - SWITCH * len(cuts), 0) / max(c["inside"], 1))
     c["pieces"] = [{"start": float(t[a]), "end": float(t[b - 1]), **{f: lines[path[a]][f] for f in ("speed", "semitones", "ref_start")}}
                    for a, b in zip(np.r_[0, cuts], np.r_[cuts, len(t)])]
-    if c["score"] >= c["votes_needed"] and c["inside"] >= INSIDE and c["coverage"] >= PARTIAL_COVER:
-        c["verdict"] = "certified" if c["strict"] >= STRICT else "partial"
-    return cands
+    return c
 
 
 def _path(on, cost):
@@ -352,12 +409,14 @@ def verdict(bits, coverage):
 def _match(P, tr, kr, dt=0.02, dk=0.5):
     """For each query peak moved to (tr, kr): the row of P closest in frequency
     among the reference peaks within dt and dk, or -1."""
-    out = np.full(len(tr), -1)
+    out, best = np.full(len(tr), -1), np.full(len(tr), np.inf)
     lo, hi = np.searchsorted(P[:, 0], tr - dt), np.searchsorted(P[:, 0], tr + dt)
-    for i in np.flatnonzero(hi > lo):
-        d = np.abs(P[lo[i]:hi[i], 1] - kr[i])
-        if d.min() <= dk:
-            out[i] = lo[i] + d.argmin()
+    for j in range(int((hi - lo).max(initial=0))):
+        i = np.flatnonzero(lo + j < hi)
+        d = np.abs(P[lo[i] + j, 1] - kr[i])
+        i, d = i[d < best[i]], d[d < best[i]]
+        out[i], best[i] = lo[i] + j, d
+    out[best > dk] = -1
     return out
 
 
