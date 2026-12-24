@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tonewitness: desk</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --ground: #eef1f6; --sheet: #fff; --line: #cfd6e2; --text: #1a2130; --quiet: #56617a; --caption: #ffe45c; --action: #0b5d78; --bad: #a3262a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ground); color: var(--text); font: 15px/1.5 Verdana, "DejaVu Sans", Geneva, sans-serif; }
+  header { padding: 16px clamp(16px, 3vw, 32px); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; color: var(--quiet); }
+  header b { color: var(--text); }
+  main { padding: 0 clamp(16px, 3vw, 32px) 40px; display: grid; gap: 24px; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
+  @media (max-width: 860px) { main { grid-template-columns: minmax(0, 1fr); } }
+  section { background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; }
+  h2 { font-size: 1rem; margin: 0 0 12px; }
+  #now { background: #000; color: var(--caption); font-size: clamp(1.1rem, 2.4vw, 1.6rem); padding: 14px 18px; border-radius: 4px; display: flex; justify-content: space-between; gap: 16px; min-height: 3.6em; align-items: center; overflow-wrap: anywhere; }
+  #now span:last-child { font-family: "DejaVu Sans Mono", Consolas, monospace; font-variant-numeric: tabular-nums; }
+  table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+  th, td { text-align: left; padding: 7px 10px 7px 0; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+  th { font-size: .8rem; color: var(--quiet); font-weight: 400; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; padding-right: 0; white-space: nowrap; }
+  .drop { border: 2px dashed var(--line); border-radius: 6px; padding: 18px; display: block; color: var(--quiet); cursor: pointer; }
+  .drop:hover, .drop.over, .drop:focus-within { border-color: var(--action); color: var(--text); }
+  .drop input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .answer { margin: 12px 0 0; min-height: 1.5em; overflow-wrap: anywhere; }
+  .answer.bad { color: var(--bad); }
+  button { font: inherit; font-size: .88rem; color: var(--action); background: none; border: 0; padding: 4px; cursor: pointer; text-decoration: underline; }
+  button:focus-visible { outline: 2px solid var(--action); }
+  p.none { color: var(--quiet); }
+</style>
+<header><b>Tonewitness</b><span id="store"></span></header>
+<main>
+  <section><h2>What plays now</h2><div id="now"><span>Nothing from the catalogue</span><span></span></div>
+    <table><thead><tr><th>Title</th><th>From</th><th class="n">Seconds</th><th class="n" title="How loud the title was against everything else at the microphone. Below about -5 dB few people understand the words. Behind a compressor and a codec, as in most shops, it reads at most about 5 dB.">dB over the rest</th></tr></thead><tbody id="plays"></tbody></table><p class="none" id="noplays">Plays appear here as they end. Start the service with <code>--listen mic</code> or a stream's address.</p><button id="csv" hidden>Save the play log as CSV</button></section>
+  <div style="display:grid; gap:24px">
+    <section><h2>Ask about a recording</h2><label class="drop" id="ask"><input type="file" accept="audio/*,video/*">Drop a sound or video file here, or choose one</label><p class="answer" id="answer" role="status"></p></section>
+    <section><h2>Titles</h2><label class="drop" id="add"><input type="file" accept="audio/*,video/*" multiple>Drop files here to add titles</label><p class="answer" id="added" role="status"></p><table><tbody id="titles"></tbody></table></section>
+  </div>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id), clock = s => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, "0")}`, cell = (text, n) => Object.assign(document.createElement("td"), {textContent: text, className: n ? "n" : ""});
+let token = sessionStorage.token || "", now = null, plays = [];
+async function call(path, options = {}) {
+  const r = await fetch(path, {...options, headers: token ? {Authorization: "Bearer " + token} : {}});
+  if (r.status === 401) { token = sessionStorage.token = prompt("Token of this service") || ""; if (token) return call(path, options); }
+  const a = await r.json(); if (!r.ok) throw new Error(a.error); return a;
+}
+function row(...cells) { const r = document.createElement("tr"); r.append(...cells); return r; }
+async function titles() {
+  const a = await call("/api/titles"); $("store").textContent = `${a.titles.length} titles, ${a.hours < 1 ? Math.round(a.hours * 60) + " minutes" : a.hours.toFixed(1) + " hours"}`;
+  $("titles").replaceChildren(...a.titles.map(t => { const b = Object.assign(document.createElement("button"), {textContent: "Remove"}); b.setAttribute("aria-label", "Remove " + t.name); b.onclick = async () => { if (confirm(`Take "${t.name}" out of the catalogue?`)) { await call("/api/titles/" + encodeURIComponent(t.name), {method: "DELETE"}); titles(); } }; const last = cell("", true); last.append(b); return row(cell(t.name), cell(clock(t.seconds), true), last); }));
+}
+function played(p) { plays.push(p); $("noplays").hidden = true; $("csv").hidden = false; $("plays").prepend(row(cell(p.title), cell(new Date(p.start).toLocaleString()), cell(p.seconds.toFixed(1), true), cell(p.level?.toFixed(0) ?? "", true))); }
+const files = (id, use) => { const box = $(id), input = box.querySelector("input"); input.onchange = () => { use([...input.files]); input.value = ""; }; box.ondragover = e => { e.preventDefault(); box.classList.add("over"); }; box.ondragleave = () => box.classList.remove("over"); box.ondrop = e => { e.preventDefault(); box.classList.remove("over"); use([...e.dataTransfer.files]); }; };
+const tell = (id, text, bad) => { $(id).textContent = text; $(id).className = "answer" + (bad ? " bad" : ""); };
+files("ask", async ([f]) => { if (!f) return; tell("answer", "Listening to " + f.name); try { const a = await call("/api/ask", {method: "POST", body: f}); tell("answer", a.title ? `${a.title}, from ${clock(Math.max(0, a.at))} on. Evidence ${a.evidence}, ${a.over} over the limit.` : "No title is sure enough."); } catch (e) { tell("answer", e.message, true); } });
+files("add", async list => { for (const f of list) { tell("added", "Adding " + f.name); try { await call("/api/titles/" + encodeURIComponent(f.name.replace(/\.[^.]*$/, "")), {method: "PUT", body: f}); tell("added", f.name + " is in the catalogue"); } catch (e) { tell("added", `${f.name}: ${e.message}`, true); return; } } titles(); });
+$("csv").onclick = () => { const q = v => `"${String(v).replace(/"/g, '""').replace(/^[=+\-@\t\r]/, "'$&")}"`, a = Object.assign(document.createElement("a"), {download: "plays.csv", href: URL.createObjectURL(new Blob([["title,start,end,seconds,begins at second of the title,dB over everything else,evidence", ...plays.map(p => [p.title, p.start, p.end, p.seconds, p.begins_at, p.level ?? "", p.evidence].map(q).join())].join("\r\n")], {type: "text/csv"}))}); a.click(); };
+(async () => {
+  await titles(); (await call("/api/plays")).forEach(played); const n = await call("/api/now"); if (n) now = {...n, t: Date.now()};
+  const e = new EventSource("/api/events" + (token ? "?token=" + encodeURIComponent(token) : ""));
+  e.addEventListener("place", m => { const p = JSON.parse(m.data); now = {title: p.title, at: p.now, t: Date.now()}; }); e.addEventListener("end", m => { played(JSON.parse(m.data)); now = null; });
+  setInterval(() => { const [a, b] = $("now").children; a.textContent = now ? now.title : "Nothing from the catalogue"; b.textContent = now ? clock(now.at + (Date.now() - now.t) / 1000) : ""; }, 200);
+})().catch(e => tell("answer", e.message, true));
+</script>
+</html>

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1a2130">
+<title>Tonewitness: listening</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --ground: #1a2130; --raised: #252e41; --line: #3b4760; --text: #e9edf5; --quiet: #a9b4c8; --caption: #ffe45c; --good: #7fe0e8; }
+  * { box-sizing: border-box; }
+  html { height: 100%; }
+  body { margin: 0; min-height: 100%; display: grid; grid-template-rows: auto 1fr auto; background: var(--ground); color: var(--text); font: 17px/1.5 Verdana, "DejaVu Sans", Geneva, sans-serif; }
+  header, footer { padding: 14px clamp(16px, 4vw, 40px); display: flex; gap: 8px 24px; flex-wrap: wrap; align-items: baseline; justify-content: space-between; }
+  header b { font-size: 1rem; }
+  #store, footer { color: var(--quiet); font-size: .82rem; }
+  main { padding: 0 clamp(16px, 4vw, 40px); display: grid; align-content: center; gap: 28px; width: 100%; max-width: 1100px; margin: 0 auto; }
+  #caption { min-height: 4.2em; display: grid; align-content: center; justify-items: start; }
+  #caption span { background: #000; color: var(--caption); font-size: clamp(1.5rem, 5.4vw, 3rem); line-height: 1.4; padding: .06em .4em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  #caption p { margin: 0; color: var(--quiet); font-size: 1.05rem; max-width: 34em; }
+  #now { display: grid; grid-template-columns: 1fr auto; gap: 2px 24px; align-items: baseline; }
+  #title { font-size: 1.25rem; overflow-wrap: anywhere; }
+  #at { font: 1.6rem/1 "DejaVu Sans Mono", Consolas, monospace; font-variant-numeric: tabular-nums; }
+  #state { color: var(--quiet); font-size: .9rem; grid-column: 1 / -1; min-height: 1.5em; }
+  #state.sure { color: var(--good); }
+  figure { margin: 0; }
+  canvas { width: 100%; height: 72px; display: block; }
+  figcaption { color: var(--quiet); font-size: .78rem; display: flex; justify-content: space-between; gap: 12px; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  button { font: inherit; color: var(--text); background: var(--raised); border: 1px solid var(--line); border-radius: 6px; padding: 10px 18px; min-height: 44px; cursor: pointer; }
+  button:hover { border-color: var(--quiet); }
+  button:focus-visible { outline: 3px solid var(--good); outline-offset: 2px; }
+  #listen { background: var(--caption); border-color: var(--caption); color: #14181f; font-weight: 700; padding: 12px 28px; }
+  #listen[disabled] { opacity: .55; cursor: default; }
+  #shift { min-width: 9.5em; color: var(--quiet); font-size: .88rem; }
+  [hidden] { display: none !important; }
+</style>
+<header><b>Tonewitness</b><span id="store">Loading the list of titles</span></header>
+<main>
+  <div id="caption" aria-live="polite"><p>Press Listen and let this device hear the film, show or exhibit. The words appear here in time with the sound.</p></div>
+  <div id="now"><span id="title"></span><span id="at"></span><span id="state" role="status"></span></div>
+  <figure hidden id="picture"><canvas></canvas><figcaption><span>160 Hz</span><span>How much of each pitch agrees with the title. Evidence <b id="sure">0</b></span><span>7,900 Hz</span></figcaption></figure>
+  <div class="row"><button id="listen" disabled>Listen</button><span class="row" id="nudge" hidden><button data-by="-50">Words earlier</button><button data-by="50">Words later</button><span id="shift"></span></span></div>
+</main>
+<footer><span>The sound stays on this device. Nothing is recorded or sent.</span></footer>
+<script>
+"use strict";
+const SR = 16384, $ = id => document.getElementById(id), say = (text, sure) => { $("state").textContent = text; $("state").className = sure ? "sure" : ""; };
+const wait = s => new Promise(r => setTimeout(r, 1000 * s)), clock = s => { s = Math.max(0, s); return `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, "0")}`; };
+let list, workers = [], owner = [], context, ring = new Float32Array(20 * SR), heard = 0, first = 0, late = 0, lock = null, shift = Number(localStorage.shift || 0), tickets = new Map(), ticket = 0;
+
+const ask = (w, message, move) => new Promise((ok, no) => { tickets.set(++ticket, ok); w.onerror = e => no(new Error(e.message)); w.postMessage({ticket, ...message}, move); });
+function hire(n) {
+  for (let i = 0; i < n; i++) { const w = new Worker("worker.js"); w.onmessage = e => { tickets.get(e.data.ticket)(e.data.answer); tickets.delete(e.data.ticket); }; workers.push(w); }
+}
+function captions(text) {                                    // WebVTT or SRT
+  const at = t => t.trim().split(/\s/)[0].replace(",", ".").split(":").reduce((a, b) => 60 * a + Number(b), 0);
+  return text.replace(/\r/g, "").split(/\n\n+/).flatMap(block => { const l = block.split("\n"), i = l.findIndex(x => x.includes("-->")); if (i < 0) return []; const [a, z] = l[i].split("-->"); return [{from: at(a), to: at(z), text: l.slice(i + 1).join("\n").replace(/<[^>]*>/g, "")}]; });
+}
+async function open() {
+  list = await (await fetch("catalogue.json")).json();
+  const hours = list.titles.reduce((a, t) => a + t.seconds, 0) / 3600;
+  list.limit = Math.log(hours * 3600 * 256 * 93) + 7;        // every place, clock and way the judge could have tried, and 7 for one wrong name in a thousand at most
+  $("store").textContent = `${list.titles.length} titles, ${hours < 1 ? Math.round(60 * hours) + " minutes" : hours.toFixed(1) + " hours"}, ${(list.bytes / 1e6).toFixed(1)} MB`;
+  $("listen").disabled = false;
+}
+async function keep() {                                      // all pieces into the store as soon as the page is open, and out with those of an older catalogue
+  if (!navigator.serviceWorker) return;
+  await navigator.serviceWorker.ready; const store = await caches.open("tonewitness"), wanted = new Set(list.pieces.map(p => new URL(p.file, location).pathname));
+  for (const r of await store.keys()) if (r.url.includes("/pieces/") && !wanted.has(new URL(r.url).pathname)) await store.delete(r);
+  for (const p of list.pieces) if (!await store.match(p.file)) await store.add(p.file);
+  if (!workers.length && !$("state").textContent) say("Ready, also without a network");
+}
+async function load() {
+  const code = await (await fetch("core.wasm")).arrayBuffer(); hire(Math.min(8, Math.max(1, (navigator.hardwareConcurrency || 2) - 1), list.pieces.length));
+  await Promise.all(workers.map(w => ask(w, {do: "begin", code})));
+  let done = 0; const decoder = new OfflineAudioContext(1, 1, SR);
+  const one = async id => {
+    const r = await fetch(list.pieces[id].file); if (!r.ok) throw new Error("A piece of the catalogue is missing: " + list.pieces[id].file);
+    const y = (await decoder.decodeAudioData(await r.arrayBuffer())).getChannelData(0), sound = new Int16Array(Math.min(y.length, 126 * SR)); for (let i = 0; i < sound.length; i++) sound[i] = Math.max(-32768, Math.min(32767, Math.round(32767 * y[i])));
+    await ask(workers[owner[id] = id % workers.length], {do: "piece", id, sound}, [sound.buffer]); say(`Loading titles, ${Math.round(100 * ++done / list.pieces.length)}%`);
+  };
+  const ids = list.pieces.map((_, i) => i), next = async () => { while (ids.length) await one(ids.shift()); }; await Promise.all([1, 2, 3, 4].map(next));
+}
+async function microphone() {
+  if (!navigator.mediaDevices) throw new Error("This page may only use the microphone over https or on this computer itself.");
+  const stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}});
+  context = new AudioContext({sampleRate: SR}); await context.resume();
+  await context.audioWorklet.addModule(URL.createObjectURL(new Blob([`registerProcessor("ear", class extends AudioWorkletProcessor {
+    constructor() { super(); this.n = 0; this.b = new Float32Array(1024); }
+    process([input]) { if (input[0]) { this.b.set(input[0], this.n); this.n += 128; if (this.n === 1024) { this.port.postMessage([currentFrame + 128, this.b]); this.n = 0; } } return true; } });`], {type: "text/javascript"})));
+  const ear = new AudioWorkletNode(context, "ear", {numberOfOutputs: 1}); context.createMediaStreamSource(stream).connect(ear); ear.connect(context.destination);      // its output is silence
+  late = stream.getAudioTracks()[0].getSettings().latency || 0;
+  ear.port.onmessage = ({data: [end, b]}) => { ring.copyWithin(0, b.length); ring.set(b, ring.length - b.length); heard += b.length; first = end; };
+}
+// The last s seconds of sound, one loudness, one 16-bit step of noise; null if there is not enough or only silence. t: when it began, on the context's clock.
+function last(s) {
+  const n = Math.round(s * SR); if (heard < n) return null;
+  const x = ring.slice(ring.length - n); let top = 0; for (const v of x) top = Math.max(top, Math.abs(v)); if (top < 1e-4) return {silent: true};
+  for (let i = 0; i < n; i++) x[i] = x[i] * 20000 / top + 2 * (Math.random() + Math.random() + Math.random() - 1.5);
+  return {x, t: (first - n) / SR};
+}
+const holds = (t, a, z) => { let best = -1; list.pieces.forEach((p, i) => { if (p.title === t && p.start <= Math.max(0, a) && (best < 0 || p.start > list.pieces[best].start) && (z <= p.start + p.seconds || best < 0)) best = i; }); return best; };
+
+const place = () => lock && lock.at + (context.currentTime - lock.t) + late;       // where in the title we are now
+function named(r, t) { const p = list.pieces[r.piece]; $("sure").textContent = Math.round(r.nats); lock = {title: p.title, at: p.start + r.at / SR, t, nats: r.nats, seen: context.currentTime}; draw(r.agree); tell("place"); }
+function tell(what) { const m = {what, title: lock && list.titles[lock.title].name, at: lock && place()}; dispatchEvent(new CustomEvent("tonewitness", {detail: m})); if (parent !== self) parent.postMessage({tonewitness: m}, "*"); }        // for pages that hold this one in a frame
+
+async function listen() {
+  let long = 2, tries = 0;
+  for (;;) {
+    let gone = 0;                                            // seconds since the title was last heard
+    if (lock) {
+      const h = last(4);
+      if (h && !h.silent) {
+        const at = lock.at + h.t - lock.t, id = holds(lock.title, at, at + 4), r = await ask(workers[owner[id]], {do: "follow", x: h.x, id, at: (at - list.pieces[id].start) * SR});
+        if (r.nats >= Math.log(93) + 7) named(r, h.t);       // one place only, so a lower limit
+      }
+      gone = context.currentTime - lock.seen;
+      if (gone < 2.5) { say("In time with the sound", true); await wait(.7); continue; }
+      if (gone > 12) { tell("lost"); lock = null; $("title").textContent = $("at").textContent = ""; $("caption").replaceChildren(); $("caption").dataset.now = ""; }
+      else say("Holding the time, the sound is hard to hear", true);
+    }
+    const h = last(lock ? Math.min(10, Math.max(2, gone - .5)) : long);                     // while the time is held: only what came after the title was last heard
+    if (!h) { say("Listening"); await wait(.2); continue; }
+    if (h.silent) { if (!lock) say("The microphone hears nothing at all"); await wait(.5); continue; }
+    if (!lock) say(tries++ < 3 ? "Listening" : "Listening. Nothing here that is in the catalogue yet");
+    const all = (await Promise.all(workers.map(w => ask(w, {do: "find", x: h.x, limit: list.limit})))).filter(Boolean).sort((a, b) => b.nats - a.nats), best = all[0];
+    if (best && best.nats >= list.limit) { named(best, h.t); tries = 0; long = 2; $("title").textContent = list.titles[lock.title].name; tell("found"); }
+    else { if (best && !lock) draw(best.agree); long = Math.min(10, long < 5 ? long + 1.5 : long + 2.5, Math.max(2, heard / SR)); }
+  }
+}
+function draw(agree) {
+  const c = $("picture").querySelector("canvas"), d = devicePixelRatio || 1, g = c.getContext("2d"), w = c.width = c.clientWidth * d, h = c.height = c.clientHeight * d, n = 121; g.fillStyle = getComputedStyle(document.body).getPropertyValue("--good");
+  for (let i = 0; i < n; i++) { const v = Math.max(agree[2 * i], agree[2 * i + 1]), y = Math.max(d, v * h); g.globalAlpha = .35 + .65 * v; g.fillRect(i * w / n, h - y, Math.max(1, w / n - d), y); }
+}
+function show() {
+  if (lock) {
+    const t = list.titles[lock.title], at = place() + shift / 1000, now = (t.captions ||= captions(t.subtitles || "")).filter(c => c.from <= at && at < c.to).map(c => c.text).join("\n"), box = $("caption");
+    $("at").textContent = clock(place());
+    if (box.dataset.now !== now) { box.dataset.now = now; box.replaceChildren(...(now ? [Object.assign(document.createElement("div"), {})] : [])); now.split("\n").filter(Boolean).forEach((l, i) => { if (i) box.firstChild.append(document.createElement("br")); box.firstChild.append(Object.assign(document.createElement("span"), {textContent: l})); }); }
+  }
+  requestAnimationFrame(show);
+}
+$("nudge").onclick = e => { if (e.target.dataset.by) { shift -= Number(e.target.dataset.by); localStorage.shift = shift; moved(); } };
+const moved = () => { $("shift").textContent = shift ? `${Math.abs(shift)} ms ${shift > 0 ? "earlier" : "later"}` : "No shift"; };
+$("listen").onclick = async () => {
+  $("listen").disabled = true;
+  try {
+    await microphone(); if (!workers.length) await load(); $("caption").replaceChildren(); $("listen").hidden = true; $("nudge").hidden = $("picture").hidden = false; moved(); draw(new Float32Array(244)); show();
+    navigator.wakeLock?.request("screen").catch(() => {}); await listen();
+  } catch (e) { say(e.name === "NotAllowedError" ? "The microphone is blocked for this page. Allow it in the address bar and press Listen again." : e.message); $("listen").hidden = false; $("listen").disabled = false; }
+};
+navigator.serviceWorker?.register("offline.js").catch(() => {});
+open().then(() => { keep().catch(() => {}); }, () => say("The list of titles could not be loaded. Reload the page when you have a connection."));
+</script>
+</html>
