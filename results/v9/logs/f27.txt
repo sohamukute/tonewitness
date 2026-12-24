@@ -1,0 +1,5 @@
+496 songs: 237 recordings, limit 28.1; right song first 97.89% ['96.20%', '99.16%'], named 79.32%; other songs over the limit []
+with the clips: 237 recordings, limit 29.7; right song first 97.47% ['95.78%', '99.16%'], named 78.90%; other songs over the limit []
+  right first: -0.42 points ['-1.27', '0.00']
+  named: -0.42 points ['-1.27', '0.00']
+complete search: 59 recordings, 62 s of one core each; clips first [('249-q1', 'clip 086256', 0.6), ('316-q1', 'clip 006679', -0.9), ('537-q1', 'clip 058207', -0.8), ('696-q1', 'clip 009307', 0.6)]
