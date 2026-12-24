@@ -35,10 +35,22 @@ M_MAX = 30.0                       # edit prior: pitch within 10 semitones
 LA_MAX = math.log(1.7)             # and speed within x1/1.7 .. x1.7
 CELL = (1.5, 0.02, 0.1)            # vote cell: bins, log speed, s
 TOL = (1.0, 0.015, 0.08)           # box around a cell centre
+MAG_TOL = 6.0                      # dB: a hit's loudness steps must agree (recording, not composition)
 
 PROPOSE_S, SEG_S = 4.0, 2.0        # certificate: proposal window, segment length
-K, EPS, SAFETY = 10, 1e-3, 10.0
+K, SAFETY = 10, 10.0
+# v2 rule, picked on FMA dev and frozen before test. A calibrated score, not a proof:
+# certified needs both evidence and coverage; strong evidence with low coverage is only a partial match
+CERT_BITS, CERT_COVER, PARTIAL_COVER = 20.0, 0.3, 0.1
 MU = 2.0 ** np.arange(-2, 9)       # mixture of alternative means, 0.25 .. 256
+
+# v3 rule. Same recording = enough votes on one track, and enough of the query's peaks that sit on
+# that track's peaks at the right level, with one line per moment of the query
+CAP = 4                            # index entries kept per key and track
+VOTES, VOTES_AT = 20, 15000.0      # votes needed with 15,000 s indexed (500 clips), one more per doubling
+LINES, SWITCH = 8, 2               # lines tried on the track; covered peaks that each change of line costs
+LEVEL_TOL = 1.5                    # dB, after a smooth EQ curve
+STRICT, INSIDE = 0.3, 40           # share of peaks needed, and how many must fall inside the reference
 
 _IB, _IC = np.triu_indices(FAN, 1)
 
@@ -86,7 +98,7 @@ def _vertex(a, b, c):
 
 def peaks(S, per_s=REF_PER_S):
     """Most prominent local maxima, at most per_s per 1 s block.
-    Returns times (s), fractional bins and prominence (dB), sorted by time."""
+    Returns times (s), fractional bins and level (dB), sorted by time."""
     if S.shape[1] < 3:
         return np.zeros(0), np.zeros(0), np.zeros(0)
     prom = S - uniform_filter(S, size=(2 * PEAK_BINS + 1, 4 * PEAK_FRAMES + 1))
@@ -102,7 +114,7 @@ def peaks(S, per_s=REF_PER_S):
     t = (f + 0.5 + _vertex(S[k, f - 1], S[k, f], S[k, f + 1])) / FPS
     kb = k + _vertex(S[k - 1, f], S[k, f], S[k + 1, f])
     o = np.argsort(t, kind="stable")
-    return t[o], kb[o], prom[k, f][o]
+    return t[o], kb[o], S[k, f][o]
 
 
 def _partners(t, k):
@@ -116,10 +128,12 @@ def _partners(t, k):
     return out
 
 
-def triplets(t, k):
+def triplets(t, k, g):
     """Keys from an anchor and two of its partners: two frequency differences
     and a ratio of time gaps, all unchanged by resampling, time stretch and
-    pitch shift. Returns key, anchor time, anchor bin, span (t_c - t_a)."""
+    pitch shift. Returns key, anchor time, anchor bin, span (t_c - t_a) and
+    the two level steps g_b - g_a, g_c - g_a in dB, which carry the timbre
+    and mix of this recording (checked at query time, not hashed)."""
     P = _partners(t, k)
     A = np.repeat(np.arange(len(t)), len(_IB))
     b, c = P[:, _IB].ravel(), P[:, _IC].ravel()
@@ -131,10 +145,10 @@ def triplets(t, k):
     q1 = np.rint((k[b] - k[A]) / QK).astype(np.int64) + FQ
     q2 = np.rint((k[c] - k[A]) / QK).astype(np.int64) + FQ
     qr = np.minimum(((t[b] - t[A]) / span * NR).astype(np.int64), NR - 1)
-    return (q1 * (2 * FQ + 1) + q2) * NR + qr, t[A], k[A], span
+    return (q1 * (2 * FQ + 1) + q2) * NR + qr, t[A], k[A], span, g[b] - g[A], g[c] - g[A]
 
 
-def pairs(t, k):
+def pairs(t, k, g):
     """Baseline: Wang-style keys (anchor bin, frequency difference, time
     difference). Speed and pitch edits change all three."""
     P = _partners(t, k)
@@ -145,36 +159,52 @@ def pairs(t, k):
     qa = np.rint(k[A] / QK).astype(np.int64)
     qd = np.rint((k[p] - k[A]) / QK).astype(np.int64) + FQ
     qt = np.rint(dt / DT_MAX * 63).astype(np.int64)
-    return (qa * (2 * FQ + 1) + qd) * 64 + qt, t[A], k[A], dt
+    return (qa * (2 * FQ + 1) + qd) * 64 + qt, t[A], k[A], dt, g[p] - g[A], g[p] - g[A]
 
 
 def features(x, keyfn=triplets, per_s=REF_PER_S):
-    t, k, _ = peaks(cqt(x), per_s)
-    return keyfn(t, k)
+    return keyfn(*peaks(cqt(x), per_s))
+
+
+def _capped(feats, cap, seed):
+    """At most cap entries per key, picked at random, in the original order."""
+    key = feats[0]
+    p = np.random.default_rng(seed).permutation(len(key))
+    o = p[np.argsort(key[p], kind="stable")]
+    k = key[o]
+    keep = np.sort(o[np.arange(len(k)) - np.searchsorted(k, k) < cap])
+    return tuple(v[keep] for v in feats)
 
 
 class Index:
-    """Entries sorted by key. invariant=False gives the pair-hash baseline."""
+    """Entries sorted by key. invariant=False gives the pair-hash baseline.
+    cap limits the entries per key and track, so a track that repeats its own
+    keys (noise, drones) cannot collect votes. v2 has no cap. v3 uses CAP and
+    needs the reference peaks with their levels, which add() takes as peaks."""
 
-    def __init__(self, invariant=True):
-        self.invariant = invariant
+    def __init__(self, invariant=True, cap=None):
+        self.invariant, self.cap = invariant, cap
         self.keyfn = triplets if invariant else pairs
-        self.names, self.dur, self._parts = [], [], []
+        self.names, self.dur, self.peaks, self._parts = [], [], [], []
 
-    def add(self, name, feats, dur):
-        key, ta, ka, span = feats
-        self._parts.append((key, np.full(len(key), len(self.names), np.int32),
-                            ta.astype(np.float32), ka.astype(np.float32), span.astype(np.float32)))
+    def add(self, name, feats, dur, peaks=None):
+        if peaks is None:  # v2: the anchors, by time
+            self.peaks.append(np.unique(np.stack([feats[1], feats[2]], 1).astype(np.float32), axis=0))
+        else:
+            self.peaks.append(np.stack(peaks, 1).astype(np.float32))
+        key, *rest = feats if self.cap is None else _capped(feats, self.cap, len(self.names))
+        self._parts.append((key, np.full(len(key), len(self.names), np.int32), *(v.astype(np.float32) for v in rest)))
         self.names.append(name)
         self.dur.append(dur)
 
     def add_audio(self, name, x):
-        self.add(name, features(x, self.keyfn), len(x) / SR)
+        p = peaks(cqt(x))
+        self.add(name, self.keyfn(*p), len(x) / SR, p if self.cap else None)
 
     def build(self):
         cols = [np.concatenate(c) for c in zip(*self._parts)]
         o = np.argsort(cols[0], kind="stable")
-        self.key, self.track, self.ta, self.ka, self.span = (c[o] for c in cols)
+        self.key, self.track, self.ta, self.ka, self.span, self.g1, self.g2 = (c[o] for c in cols)
         self.dur, self._parts = np.asarray(self.dur), []
         return self
 
@@ -197,16 +227,32 @@ def edit_kind(speed, semitones, tol_st=0.25, tol_speed=0.005):
     return "pitch" if not moved else "tempo+pitch"
 
 
-def query(index, x, top=5, certify=True):
+def query(index, x, top=5, certify=True, mag_tol=MAG_TOL):
     """Identify x. Returns {"candidates": best first, each with a receipt,
     "certificate": the proposals from the first PROPOSE_S seconds with their
     evidence in bits and whether they were certified}."""
     out = {"candidates": [], "certificate": []}
-    t, k, _ = peaks(cqt(x), QUERY_PER_S)
-    key, tq, kq, sq = index.keyfn(t, k)
-    if len(key) == 0:
+    pt, pk, pg = peaks(cqt(x), QUERY_PER_S)
+    tq, sq, hit = _hits(index, (pt, pk, pg), len(x) / SR, mag_tol)
+    if len(tq) == 0:
         return out
-    tmid = len(x) / SR / 2
+    out["candidates"] = _vote(index, hit, tq, top)
+    if certify and index.invariant:
+        out["certificate"] = _certify(index, hit, tq, sq)
+    for cand in out["candidates"] + out["certificate"]:
+        cand["coverage"] = _coverage(index, cand, pt, pk)
+    for p in out["certificate"]:
+        p["verdict"] = verdict(p["bits"], p["coverage"])
+        p["certified"] = p["verdict"] == "certified"
+    return out
+
+
+def _hits(index, p, dur, mag_tol=MAG_TOL):
+    """Look up every key of the query peaks p. Returns the anchor time and span
+    of each key and, per hit: query entry, index entry, pitch shift in bins,
+    log speed and the reference time of the query's midpoint."""
+    key, tq, kq, sq, g1, g2 = index.keyfn(*p)
+    tmid = dur / 2
     qi, ei = index.lookup(key)
     if index.invariant:
         m = kq[qi] - index.ka[ei]
@@ -215,11 +261,116 @@ def query(index, x, top=5, certify=True):
         m, la = np.zeros(len(qi)), np.zeros(len(qi))
     c = index.ta[ei] + np.exp(la) * (tmid - tq[qi])  # ref time of the query's midpoint
     ok = (np.abs(m) <= M_MAX) & (np.abs(la) <= LA_MAX)
-    hit = tuple(v[ok] for v in (qi, ei, m, la, c))
-    out["candidates"] = _vote(index, hit, tq, top)
-    if certify and index.invariant:
-        out["certificate"] = _certify(index, hit, tq, sq)
+    if index.invariant and mag_tol is not None:
+        ok &= (np.abs(g1[qi] - index.g1[ei]) <= mag_tol) & (np.abs(g2[qi] - index.g2[ei]) <= mag_tol)
+    return tq, sq, tuple(v[ok] for v in (qi, ei, m, la, c))
+
+
+def identify(index, p, dur):
+    """v3 rule. index: built with cap=CAP; p: query peaks from peaks(cqt(x),
+    QUERY_PER_S); dur: query length in seconds. Returns the best tracks, best
+    first. The first also gets:
+    coverage  share of query peaks that sit on its peaks,
+    strict    the same, counting only peaks whose level fits too,
+    pieces    the lines that explain the query: more than one after a cut, a
+              loop or a speed ramp,
+    verdict   certified: this recording. partial: this music, but another
+              recording or a damaged copy. none."""
+    t, k, g = p
+    tq, sq, hit = _hits(index, p, dur)
+    cands = _vote(index, hit, tq, 5)
+    if not cands:
+        return []
+    c = cands[0]
+    c.update(coverage=0.0, strict=0.0, inside=0, pieces=[], verdict="none",
+             votes_needed=VOTES + max(0.0, math.log2(index.dur.sum() / VOTES_AT)))
+    P = index.peaks[c["track"]]
+    hit = tuple(v[index.track[hit[1]] == c["track"]] for v in hit)
+    lines = []
+    while len(lines) < LINES and len(hit[0]) >= 3:
+        w = _vote(index, hit, tq, 1)[0]
+        qi, ei, m, la, _ = hit
+        on = ((np.abs(m - w["m0"]) <= TOL[0]) & (np.abs(la - w["la0"]) <= TOL[1])
+              & (np.abs(index.ta[ei] - (w["speed"] * tq[qi] + w["ref_start"])) <= TOL[2]))
+        if on.sum() < 3:
+            break
+        lines.append(w)
+        hit = tuple(v[~on] for v in hit)
+    if not lines:
+        return cands
+    tr = np.array([w["speed"] * t + w["ref_start"] for w in lines])
+    ref = np.array([_match(P, x, k - w["m0"]) for x, w in zip(tr, lines)])
+    path, at = _path(ref >= 0, SWITCH), np.arange(len(t))
+    ref, tr = ref[path, at], tr[path, at]
+    on, cuts = ref >= 0, np.flatnonzero(np.diff(path)) + 1
+    c["inside"] = int(((tr >= P[0, 0]) & (tr <= P[-1, 0])).sum())
+    fits = np.abs(_level_error(k[on], g[on] - P[ref[on], 2])) <= LEVEL_TOL
+    for name, n in (("coverage", on.sum()), ("strict", fits.sum())):
+        c[name] = float(max(n - SWITCH * len(cuts), 0) / max(c["inside"], 1))
+    c["pieces"] = [{"start": float(t[a]), "end": float(t[b - 1]), **{f: lines[path[a]][f] for f in ("speed", "semitones", "ref_start")}}
+                   for a, b in zip(np.r_[0, cuts], np.r_[cuts, len(t)])]
+    if c["score"] >= c["votes_needed"] and c["inside"] >= INSIDE and c["coverage"] >= PARTIAL_COVER:
+        c["verdict"] = "certified" if c["strict"] >= STRICT else "partial"
+    return cands
+
+
+def _path(on, cost):
+    """One line per query peak, in time order: the row of on (lines x peaks)
+    that covers most peaks when every change of row costs `cost` of them."""
+    n = on.shape[1]
+    score, back = np.zeros(len(on)), np.zeros((n, len(on)), int)
+    for i in range(n):
+        j = score.argmax()
+        stay = score >= score[j] - cost
+        back[i] = np.where(stay, np.arange(len(on)), j)
+        score = np.where(stay, score, score[j] - cost) + on[:, i]
+    path, j = np.zeros(n, int), int(score.argmax())
+    for i in range(n - 1, -1, -1):
+        path[i], j = j, back[i, j]
+    return path
+
+
+def _level_error(k, d):
+    """What remains of the level differences d (dB) at bins k after a smooth EQ
+    curve: a cubic over log frequency (a line if there are few peaks), fitted
+    three times without the outliers of the time before."""
+    u, keep, r = k / NB, np.ones(len(d), bool), d
+    for _ in range(3):
+        if keep.sum() < 8:
+            return np.full(len(d), np.inf)
+        r = d - np.polyval(np.polyfit(u[keep], d[keep], 3 if keep.sum() >= 40 else 1), u)
+        keep = np.abs(r) <= max(3.7 * np.median(np.abs(r)), 1.0)
+    return r
+
+
+def verdict(bits, coverage):
+    if bits < CERT_BITS or coverage < PARTIAL_COVER:
+        return "none"
+    return "certified" if coverage >= CERT_COVER else "partial"
+
+
+def _match(P, tr, kr, dt=0.02, dk=0.5):
+    """For each query peak moved to (tr, kr): the row of P closest in frequency
+    among the reference peaks within dt and dk, or -1."""
+    out = np.full(len(tr), -1)
+    lo, hi = np.searchsorted(P[:, 0], tr - dt), np.searchsorted(P[:, 0], tr + dt)
+    for i in np.flatnonzero(hi > lo):
+        d = np.abs(P[lo[i]:hi[i], 1] - kr[i])
+        if d.min() <= dk:
+            out[i] = lo[i] + d.argmin()
     return out
+
+
+def _coverage(index, c, t, k):
+    """Share of query peaks that land on a peak of the candidate's recording
+    under its edit. Low coverage with high evidence means shared structure
+    or heavy damage, not the same recording."""
+    P = index.peaks[c["track"]]
+    tr = c["speed"] * t + c["ref_start"]
+    inside = (tr >= P[0, 0]) & (tr <= P[-1, 0])
+    if not inside.any():
+        return 0.0
+    return float(np.mean(_match(P, tr[inside], k[inside] - c["m0"]) >= 0))
 
 
 def _vote(index, hit, tq, top):
@@ -230,13 +381,18 @@ def _vote(index, hit, tq, top):
     code = ((((tr * 128 + np.rint(m / CELL[0]).astype(np.int64) + 64) * 128
               + np.rint(la / CELL[1]).astype(np.int64) + 64) << 24)
             + np.rint(c / CELL[2]).astype(np.int64) + (1 << 23))
-    _, inv, cnt = np.unique(code, return_inverse=True, return_counts=True)
+    order = np.argsort(code, kind="stable")
+    sc = code[order]
+    starts = np.flatnonzero(np.r_[True, sc[1:] != sc[:-1]])
+    cnt = np.diff(np.r_[starts, len(sc)])
     best = {}
     for cell in np.argsort(-cnt, kind="stable")[: 4 * top]:
-        h = inv == cell
-        r = int(tr[h][0])
+        h = order[starts[cell]: starts[cell] + cnt[cell]]
+        r = int(tr[h[0]])
         m0, la0, c0 = np.median(m[h]), np.median(la[h]), np.median(c[h])
-        box = (tr == r) & (np.abs(m - m0) <= TOL[0]) & (np.abs(la - la0) <= TOL[1]) & (np.abs(c - c0) <= TOL[2])
+        lo, hi = np.searchsorted(sc, [r << 38, (r + 1) << 38])  # track is the top field of the code
+        blk = np.sort(order[lo:hi])  # this track's hits, in input order
+        box = blk[(np.abs(m[blk] - m0) <= TOL[0]) & (np.abs(la[blk] - la0) <= TOL[1]) & (np.abs(c[blk] - c0) <= TOL[2])]
         score = len(np.unique(qi[box]))
         if score > best.get(r, (0,))[0]:
             best[r] = (score, box, m0, la0)
@@ -276,32 +432,34 @@ def _log_evalue(count, lam):
 
 def _certify(index, hit, tq, sq):
     """Propose K (track, edit) candidates on the first PROPOSE_S seconds,
-    then test each on later SEG_S segments. Certified once the product of
-    e-values reaches K/EPS."""
+    then score each on later SEG_S segments: the running product of e-values,
+    in bits. v1 read this as a bound; that failed on real music,
+    so it is now only evidence, and query() gives the verdict."""
     qi, ei, m, la, c = hit
     sa, sc = _segment(tq), _segment(tq + sq)
     inside = (sa == sc)[qi]  # the triplet lies within one segment
     seg = sa[qi]
     props = _vote(index, tuple(v[inside & (seg == 0)] for v in hit), tq, K)
-    need = math.log(K / EPS)
+    need = CERT_BITS * math.log(2)
     tr, tref = index.track[ei], index.ta[ei]
     for p in props:
         p.update(log_e=0.0, max_log_e=0.0, certified_at=None, segments=0)
     for j in range(1, int(seg.max(initial=0)) + 1):
-        in_j = inside & (seg == j)
-        if not in_j.any():
+        sel = np.flatnonzero(inside & (seg == j))  # slice once per segment, not per proposal
+        if len(sel) == 0:
             continue
+        qj, mj, laj, trj, trefj = qi[sel], m[sel], la[sel], tr[sel], tref[sel]
+        tqj = tq[qj]
         for p in props:
             r = p["track"]
-            on = in_j & (tr == r)
+            on = trj == r
             n = int(on.sum())
             if n == 0:
                 continue
-            shape = (np.abs(m - p["m0"]) <= TOL[0]) & (np.abs(la - p["la0"]) <= TOL[1])
-            timed = np.abs(tref - (p["speed"] * tq[qi] + p["ref_start"])) <= TOL[2]
-            count = len(np.unique(qi[on & shape & timed]))
-            decoy = in_j & (tr != r)
-            p_shape = ((decoy & shape).sum() + 1) / (decoy.sum() + 1)
+            shape = (np.abs(mj - p["m0"]) <= TOL[0]) & (np.abs(laj - p["la0"]) <= TOL[1])
+            timed = np.abs(trefj[on] - (p["speed"] * tqj[on] + p["ref_start"])) <= TOL[2]
+            count = len(np.unique(qj[on][shape[on] & timed]))
+            p_shape = ((shape & ~on).sum() + 1) / (len(sel) - n + 1)  # decoys: other tracks, same segment
             lam = SAFETY * n * p_shape * 2 * TOL[2] / index.dur[r]
             p["log_e"] += _log_evalue(count, lam)
             p["segments"] += 1
@@ -311,7 +469,5 @@ def _certify(index, hit, tq, sq):
     for p in props:
         p["bits"] = p.pop("max_log_e") / math.log(2)
         p["bits_now"] = p.pop("log_e") / math.log(2)
-        p["bits_needed"] = need / math.log(2)
-        p["p_bound"] = min(1.0, K * 2.0 ** -p["bits"])
-        p["certified"] = p["certified_at"] is not None
+        p["bits_needed"] = CERT_BITS
     return props

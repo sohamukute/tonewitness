@@ -1,0 +1,3 @@
+twins with a melody: {'partial': 101, 'none': 99} of 200, highest strict [0.34, 0.31, 0.3, 0.29, 0.28]
+twins without: {'partial': 105, 'certified': 60, 'none': 35} of 200, highest strict [0.47, 0.44, 0.43, 0.43, 0.43]
+real	1m46.910s
