@@ -1,0 +1,7 @@
+12.1 MB an hour, 1790 s
+05:55:00
+ask new 10.0 s: bar 28.1, 894 s
+scan, ask new 10.0 s: 11 recordings, 181 s
+06:12:58
+full sound: right song first 99.61%, named right 96.91% ['94.98%', '98.46%'], named wrong [], middle nats 1881
+Opus 24 kbit/s: right song first 99.61%, named right 96.53% ['94.59%', '98.46%'], named wrong [], middle nats 903

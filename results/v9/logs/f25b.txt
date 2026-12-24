@@ -1,0 +1,2 @@
+07:00:16
+150 recordings, limit 37.1 nats; named by phase 93.33% (90.00% to 96.67%), by v8 92.00% (88.00% to 95.33%), by both 94.00% (90.67% to 96.67%), both less v8 2.00% (0.67%); right song among v8's best two in 142, there the phase is over the limit in 140; first guess with phase 94.67% (91.33% to 97.33%), v8 94.67% (91.33% to 97.33%); other songs over the limit []; nats of the right song [   0.   554.3 1778.9 2971.4], highest other 31.0

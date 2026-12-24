@@ -1,0 +1,14 @@
+ask closed 10.0 s: bar 28.1, 2318 s
+[guard: highest 84 degrees, 291% of one core allowed on average, 8 stops, memory 2381 MB of 3G]
+06:21:11
+scan, ask closed 10.0 s: 25 recordings, 377 s
+[guard: highest 65 degrees, 298% of one core allowed on average, 0 stops, memory 421 MB of 4G]
+06:27:33
+bar 28.1. Bounds: one-sided 95%, songs drawn again
+closed, 10.0 s, 711 recordings of 237 songs, 25 scanned
+  v9 alone, right song first                                         100.00%  (100.00% to 100.00%)
+  v9 alone, and the start within 0.1 s                                99.72%  (99.30% to 100.00%)
+  v9 names it at its own bar                                          97.05%  (95.36% to 98.59%)
+  middle error of the start 12 ms; decided by 8 places 96.5%, by the glance 0.0%; 1.97 s of one core each without the scan
+  not first: []
+  other songs over the bar: 0 recordings, 0 songs without the same sample; recording, its song, named, nats, nats of clean song against clean song there: []

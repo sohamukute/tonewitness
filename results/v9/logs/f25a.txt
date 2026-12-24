@@ -1,0 +1,52 @@
+[guard: highest 89 degrees, 266% of one core allowed on average, 38 stops, memory 960 MB of 3G]
+05:35:12
+limit 37.1 nats; 46 pairs, 45 with 10 s in common
+Move Yo Body (sped up)                        resample      x1.0907 -> 1.09057  own    639.1  other   -2.4
+Kiss Me (Super Sped Up)                       resample      x1.1213 -> 1.12117  own    861.3  other   -2.5
+Spiral (Sped Up)                              resample      x1.1000 -> 1.10003  own   3740.4  other   -2.3
+WeWe (Sped Up)                                resample      x1.2009 -> 1.20000  own    871.5  other   -2.6
+Outside (Sped Up)                             tempo         x1.1996 -> 1.19880  own     -2.6  other   -2.2
+Runrunrun (Sped Up Version)                   resample      x1.1016 -> 1.09742  own   1210.1  other   -2.4
+Cupid - Twin Ver. (FIFTY FIFTY) [Sped Up Ver  resample      x1.1988 -> 1.20019  own    180.9  other   -2.3
+Hold the Drama (Sped Up)                      resample      x1.1296 -> 1.13001  own    924.1  other   -2.1
+One Of The Girls (Sped Up)                    resample      x1.1338 -> 1.13321  own   1202.8  other   -0.5
+TELEMETRIC (Sped Up)                          resample      x1.0865 -> 1.08636  own    940.2  other   -2.3
+CYBER (SPED UP)                               resample      x1.0892 -> 1.09051  own    401.6  other   -2.5
+Banana Bread (Sped Up Version)                resample      x1.2000 -> 1.20000  own   1412.0  other   -2.3
+UNDERSTAND (Sped Up)                          resample      x1.1991 -> 1.19277  own      6.1  other   -2.7
+NAS POTRANCA (Sped Up)                        resample      x1.1000 -> 1.10026  own    635.7  other   -2.3
+Sure Thing (Sped Up)                          resample      x1.2970 -> 1.30338  own    386.8  other   -1.4
+PHONK GENERATION (Sped Up Version)            resample      x1.1558 -> 1.15566  own    527.3  other   -1.4
+YUME DAKARA (Sped Up)                         resample      x1.0593 -> 1.05947  own   1735.0  other   -2.5
+HOLLOW (Sped Up)                              resample      x1.1225 -> 1.12237  own    850.0  other   -2.2
+Sweater Weather (Sped Up)                     resample      x1.0885 -> 1.08870  own   3962.5  other   -2.1
+MERAVA (Sped Up)                              resample      x1.1228 -> 1.12246  own   2684.6  other   -2.2
+MONTAGEM SORTILÉGIO (Sped Up)                 resample      x1.1798 -> 1.18000  own   3993.8  other   -1.8
+ODYSSEY (Sped Up)                             resample      x1.1224 -> 1.12246  own    370.1  other   -2.3
+MI LUZ (Sped Up)                              resample      x1.0596 -> 1.05947  own   1419.7  other   -2.7
+FEURIPE QUER PEGAR MEU PINTO FUNK V2 (Sped U  resample      x1.0998 -> 1.09993  own    838.5  other   -2.2
+Hide Away (Sped Up)                           resample      x1.1226 -> 1.12247  own   2856.4  other   -2.4
+Sleepless (Sped Up Version)                   resample      x1.2794 -> 1.28000  own   1694.6  other   -2.3
+Отключаю телефон (Slowed)                     resample      x0.8152 -> 0.81559  own   3874.8  other   -1.0
+I'm There (Sped Up)                           resample      x1.1894 -> 1.18920  own   3808.4  other   -2.4
+The Machine (Sped Up)                         tempo+pitch   x1.2461 -> 1.24546  own     -2.3  other   -2.2
+snowfall (Sped Up)                            tempo+pitch   x1.1232 -> 1.12172  own     -2.0  other   -2.6
+silent nights - Sped Up                       resample      x1.1644 -> 1.16473  own    447.9  other   -1.7
+Angel with a Shotgun - Sped up Version (Sped  resample      x1.1662 -> 1.16574  own   3979.8  other   -2.2
+Treasure (Super Sped Up)                      resample      x1.1223 -> 1.12243  own    952.6  other   -2.1
+What You Need (Sped Up Version)               resample      x1.0995 -> 1.10000  own   1081.8  other   -2.4
+Shut up My Moms Calling (Sped Up)             resample      x1.2137 -> 1.21429  own    972.7  other   -2.6
+LOSTTEKK (SPED UP)                            resample      x1.1002 -> 1.10007  own    950.6  other   -2.5
+Waste My Time (Sped Up)                       resample      x1.1890 -> 1.18921  own   1777.7  other   -2.7
+COUGHING IN BRAZIL (Sped Up)                  resample      x1.0497 -> 1.05020  own    260.4  other   -2.4
+keepmystuff 2 (Sped Up)                       resample      x1.0874 -> 1.08737  own   3854.7  other   -1.9
+Motivational Soundtrack: Iron Wolf (Sped Up)  resample      x1.1985 -> 1.20001  own   1502.7  other   -2.6
+The Law of Recognition (Sped-Up)              resample      x1.1697 -> 1.17000  own   1882.6  other   -2.5
+TUFFE LISA (Super Slowed)                     resample      x0.7693 -> 0.76939  own    821.2  other   -1.8
+this feeling (Slowed + Reverb)                resample      x0.8215 -> 0.82077  own   2308.3  other   -2.0
+snowfall (Slowed + Reverb)                    resample      x0.8203 -> 0.82062  own   3525.9  other   -2.2
+The Machine (Slowed)                          tempo+pitch   x0.9469 -> 0.94713  own     -2.3  other   -2.4
+resample      40 of 41 over the limit, middle 1082 nats
+tempo         0 of 1 over the limit, middle -3 nats
+tempo+pitch   0 of 3 over the limit, middle -2 nats
+other songs over the limit: 0 of 46 highest -0.5

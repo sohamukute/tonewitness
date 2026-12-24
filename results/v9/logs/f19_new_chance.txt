@@ -1,0 +1,28 @@
+chance new 10.0 s: bar 28.1, 641 s
+[guard: highest 86 degrees, 260% of one core allowed on average, 24 stops, memory 363 MB of 3G]
+04:51:41
+scan, chance new 10.0 s: 259 recordings, 3005 s
+[guard: highest 89 degrees, 272% of one core allowed on average, 39 stops, memory 560 MB of 4G]
+05:41:49
+bar 28.1. Bounds: one-sided 95%, songs drawn again
+new, 10.0 s, 518 recordings of 259 songs, 17 scanned
+  v9 alone, right song first                                          99.81%  (99.42% to 100.00%)
+  v9 alone, and the start within 0.1 s                                98.65%  (97.68% to 99.42%)
+  v9 names it at its own bar                                          97.49%  (96.14% to 98.84%)
+  middle error of the start 3 ms; decided by 8 places 96.1%, by the glance 0.6%; 1.39 s of one core each without the scan
+  not first: [('507-q2', '507', '137', -2.5)]
+  on the 518 that the others were asked about too:
+  v9, v8's guess where phase is unsure: right song first              99.03%  (98.26% to 99.81%)
+  the same, and the start within 0.1 s                                97.68%  (96.33% to 98.84%)
+  v8, right song first                                                96.14%  (94.40% to 97.68%)
+  v8, and the start within 0.1 s                                      91.89%  (89.38% to 94.40%)
+  v8 names it at its own bar                                          93.63%  (91.51% to 95.56%)
+  our copy of the classic pair hash, right song first                 72.01%  (68.34% to 75.68%)
+  difference, v9 with v8 behind it less v8                             2.90%  (1.54% to 4.44%)
+  other songs over the bar: 0 recordings, 0 songs without the same sample; recording, its song, named, nats, nats of clean song against clean song there: []
+new, 10.0 s, 259 recordings of 259 songs, 256 scanned, OWN SONG LEFT OUT
+  right song first 0.0%; highest under the bar [1.5, 2.1, 8.9, 12.0, 26.0]
+  other songs over the bar: 3 recordings, 0 songs without the same sample; recording, its song, named, nats, nats of clean song against clean song there: [('067-q2', '067', '085', 32, 87), ('102-q2', '102', '685', 476, 1414), ('521-q2', '521', '371', 32, 207)]
+new, 10.0 s, 259 recordings of 259 songs, 259 scanned, EVERY PHASE REPLACED BY CHANCE
+  right song first 0.8%; highest under the bar [1.6, 1.6, 1.8, 2.0, 2.7]
+  other songs over the bar: 0 recordings, 0 songs without the same sample; recording, its song, named, nats, nats of clean song against clean song there: []

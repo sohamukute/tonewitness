@@ -1,0 +1,25 @@
+ask closedq2 2.0 s: bar 28.1, 376 s
+[guard: highest 84 degrees, 271% of one core allowed on average, 5 stops, memory 1725 MB of 3G]
+08:41:44
+rivals closedq2 2.0 s: 306 s
+[guard: highest 84 degrees, 290% of one core allowed on average, 4 stops, memory 1233 MB of 3G]
+08:47:29
+scan, ask closedq2 2.0 s: 32 recordings, 178 s
+[guard: highest 83 degrees, 256% of one core allowed on average, 8 stops, memory 264 MB of 4G]
+08:50:30
+bar 28.1. Bounds: one-sided 95%, songs drawn again
+closedq2, 2.0 s, 237 recordings of 237 songs, 32 scanned
+  v9 alone, right song first                                          94.94%  (92.41% to 97.05%)
+  v9 alone, and the start within 0.1 s                                89.45%  (86.08% to 92.83%)
+  v9 names it at its own bar                                          87.76%  (84.39% to 91.14%)
+  middle error of the start 12 ms; decided by 8 places 83.5%, by the glance 3.0%; 0.99 s of one core each without the scan
+  not first: [('003-q2', '003', '317', -1.1), ('118-q2', '118', '371', 0.5), ('154-q2', '154', '037', -0.7), ('226-q2', '226', '328', -0.6), ('249-q2', '249', '493', -0.6), ('288-q2', '288', '380', 0.5), ('363-q2', '363', '106', -1.5), ('401-q2', '401', '188', -1.2), ('468-q2', '468', '447', -1.2), ('512-q2', '512', '204', -0.9), ('537-q2', '537', '253', -1.1), ('552-q2', '552', '539', -0.7)]
+  on the 237 that the others were asked about too:
+  v9, v8's guess where phase is unsure: right song first              89.87%  (86.50% to 92.83%)
+  the same, and the start within 0.1 s                                84.39%  (80.59% to 88.19%)
+  v8, right song first                                                75.95%  (71.31% to 80.59%)
+  v8, and the start within 0.1 s                                      66.67%  (61.60% to 71.73%)
+  v8 names it at its own bar                                          57.81%  (52.32% to 63.29%)
+  our copy of the classic pair hash, right song first                 17.72%  (13.50% to 21.94%)
+  difference, v9 with v8 behind it less v8                            13.92%  (10.13% to 17.72%)
+  other songs over the bar: 0 recordings, 0 songs without the same sample; recording, its song, named, nats, nats of clean song against clean song there: []

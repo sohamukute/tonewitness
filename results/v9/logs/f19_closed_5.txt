@@ -1,0 +1,25 @@
+ask closed 5.0 s: bar 28.1, 562 s
+[guard: highest 83 degrees, 291% of one core allowed on average, 3 stops, memory 656 MB of 3G]
+10:52:51
+rivals closed 5.0 s: 337 s
+[guard: highest 86 degrees, 284% of one core allowed on average, 7 stops, memory 995 MB of 3G]
+10:59:07
+scan, ask closed 5.0 s: 20 recordings, 149 s
+[guard: highest 85 degrees, 248% of one core allowed on average, 8 stops, memory 550 MB of 4G]
+11:01:39
+bar 28.1. Bounds: one-sided 95%, songs drawn again
+closed, 5.0 s, 237 recordings of 237 songs, 20 scanned
+  v9 alone, right song first                                          99.16%  (97.89% to 100.00%)
+  v9 alone, and the start within 0.1 s                                97.89%  (96.20% to 99.16%)
+  v9 names it at its own bar                                          92.41%  (89.45% to 94.94%)
+  middle error of the start 12 ms; decided by 8 places 90.7%, by the glance 0.8%; 1.48 s of one core each without the scan
+  not first: [('064-q1', '064', '438', -0.2), ('401-q1', '401', '037', -0.5)]
+  on the 237 that the others were asked about too:
+  v9, v8's guess where phase is unsure: right song first              94.94%  (92.41% to 97.05%)
+  the same, and the start within 0.1 s                                93.67%  (90.72% to 96.20%)
+  v8, right song first                                                87.76%  (84.39% to 91.14%)
+  v8, and the start within 0.1 s                                      82.70%  (78.48% to 86.50%)
+  v8 names it at its own bar                                          78.48%  (73.84% to 82.70%)
+  our copy of the classic pair hash, right song first                 38.40%  (32.91% to 43.88%)
+  difference, v9 with v8 behind it less v8                             7.17%  (4.64% to 10.13%)
+  other songs over the bar: 0 recordings, 0 songs without the same sample; recording, its song, named, nats, nats of clean song against clean song there: []

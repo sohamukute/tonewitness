@@ -1,0 +1,16 @@
+8493 songs and clips, 82.9 h, bar 29.7
+41 of 41 chirps on one line; the recording starts -1.35 s into the file, clock ratio 1.000013
+41 of 41 chirps on one line; the recording starts -2.78 s into the file, clock ratio 1.000019
+41 of 41 chirps on one line; the recording starts -5.45 s into the file, clock ratio 1.000020
+41 of 41 chirps on one line; the recording starts -1.92 s into the file, clock ratio 1.000014
+41 of 41 chirps on one line; the recording starts -2.53 s into the file, clock ratio 1.000012
+[guard: highest 85 degrees, 253% of one core allowed on average, 94 stops, memory 4294 MB of 4G]
+09:25:19
+iphone_1: as they are, right first 10 of 10, named 10, middle nats 2277, start off by 3 ms; edited, right first 8 of 30, named 0; 7.0 s each
+A: as they are, right first 10 of 10, named 10, middle nats 1757, start off by 6 ms; edited, right first 9 of 30, named 0; 7.4 s each
+B: as they are, right first 10 of 10, named 10, middle nats 1659, start off by 7 ms; edited, right first 9 of 30, named 0; 7.4 s each
+C: as they are, right first 10 of 10, named 10, middle nats 1750, start off by 2 ms; edited, right first 9 of 30, named 0; 7.4 s each
+D: as they are, right first 10 of 10, named 10, middle nats 2054, start off by 6 ms; edited, right first 8 of 30, named 0; 7.5 s each
+all: as they are, right first 50 of 50, named 50, middle nats 1867, start off by 5 ms; edited, right first 43 of 150, named 0; 7.3 s each
+wrong names: [(('D', 20), 'speed', 1.0, 'clip 122362', [('clip 132310', 1107, 16.86)])]
+missed: []

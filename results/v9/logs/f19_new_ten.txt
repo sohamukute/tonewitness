@@ -1,0 +1,14 @@
+ask new 10.0 s: bar 28.1, 2011 s
+[guard: highest 78 degrees, 75% of one core allowed on average, 1 stops, memory 1076 MB of 3G]
+02:40:15
+scan, ask new 10.0 s: 17 recordings, 156 s
+[guard: highest 74 degrees, 84% of one core allowed on average, 0 stops, memory 389 MB of 4G]
+02:42:54
+bar 28.1. Bounds: one-sided 95%, songs drawn again
+new, 10.0 s, 518 recordings of 259 songs, 17 scanned
+  v9 alone, right song first                                          99.81%  (99.42% to 100.00%)
+  v9 alone, and the start within 0.1 s                                98.65%  (97.68% to 99.42%)
+  v9 names it at its own bar                                          97.49%  (96.14% to 98.84%)
+  middle error of the start 3 ms; decided by 8 places 96.1%, by the glance 0.6%; 1.39 s of one core each without the scan
+  not first: [('507-q2', '507', '137', -2.5)]
+  other songs over the bar: 0 recordings, 0 songs without the same sample; recording, its song, named, nats, nats of clean song against clean song there: []

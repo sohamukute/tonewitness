@@ -1,0 +1,12 @@
+8493 songs and clips, 82.9 h, bar 29.7
+885 s
+[guard: highest 87 degrees, 242% of one core allowed on average, 28 stops, memory 4294 MB of 4G]
+08:33:26
+496 songs, 10.0 s, 259 recordings, bar 28.1: right song first 98.46%, named right 95.75% ['93.82%', '97.68%'], 1.41 s of one core each; named wrong []
+with the clips, 10.0 s, 259 recordings, bar 29.7: right song first 98.46%, named right 95.75% ['93.82%', '97.68%'], 2.67 s of one core each; named wrong []
+8493 songs and clips, 82.9 h, bar 29.7
+829 s
+[guard: highest 85 degrees, 271% of one core allowed on average, 13 stops, memory 4294 MB of 4G]
+08:47:40
+496 songs, 2.0 s, 259 recordings, bar 28.1: right song first 94.59%, named right 85.33% ['81.85%', '88.80%'], 0.90 s of one core each; named wrong []
+with the clips, 2.0 s, 259 recordings, bar 29.7: right song first 93.44%, named right 85.33% ['81.85%', '88.80%'], 2.04 s of one core each; named wrong []

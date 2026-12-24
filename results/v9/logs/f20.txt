@@ -1,0 +1,59 @@
+[guard: highest 88 degrees, 190% of one core allowed on average, 19 stops, memory 1930 MB of 3G]
+04:18:13
+40 of 77
+77 of 77
+[guard: highest 87 degrees, 231% of one core allowed on average, 9 stops, memory 535 MB of 3G]
+04:29:09
+bar 28.1; 496 recordings of 16 songs, 77 scanned
+                                       | v9 names it: index only, with scan, and start | v8 first, names | pair hash | others named v9, v8 | true place among 8, 1000 | nats there: lowest, middle
+bathroom                            16 |  100%  100%  100% |  100%  100% |  100% |   0   0 |  100%  100% |   240  3103
+living room                         16 |  100%  100%  100% |  100%  100% |  100% |   0   0 |  100%  100% |   304  3293
+from the kitchen, no direct sound   16 |  100%  100%  100% |  100%  100% |  100% |   0   0 |  100%  100% |   256  3205
+concert hall, 25 m                  16 |  100%  100%   94% |  100%  100% |   94% |   0   0 |   62%   81% |    67   723
+sports hall, 4 s                    16 |  100%  100%  100% |  100%  100% |   81% |   0   0 |   44%   94% |    16   498
+church, 8 s                         16 |  100%  100%   50% |   94%   75% |   69% |   0   0 |    0%   75% |     8   180
+pub, crowd 0 dB                     16 |  100%  100%  100% |   94%   94% |   94% |   0   0 |  100%  100% |   119  1538
+pub, crowd -5 dB                    16 |  100%  100%  100% |   94%   88% |   31% |   0   0 |   94%  100% |    42  1044
+pub, crowd -10 dB                   16 |   88%  100%   94% |   38%    6% |    6% |   0   0 |   75%   94% |    40   607
+station, crowd 0 dB                 16 |  100%  100%  100% |   94%   88% |   62% |   0   0 |   56%   88% |    23   382
+car, -10 dB                         16 |   94%   94%  100% |   88%   81% |   81% |   0   0 |  100%  100% |     7   150
+tiny loudspeaker                    16 |  100%  100%  100% |  100%   94% |   94% |   0   0 |  100%  100% |   321  2194
+four loudspeakers in a hall         16 |  100%  100%   25% |  100%   94% |   94% |   0   0 |   50%   75% |     1   253
+clipped 20 dB                       16 |  100%  100%  100% |  100%   94% |   94% |   0   0 |  100%  100% |   239  1221
+== still phone                     224 |   99%  100%   90% |   93%   87% |   79% |   0   0 |   77%   93% |     1   715
+
+other song 0 dB                     16 |  100%  100%   62% |   50%   31% |   56% |   0   0 |   88%  100% |    27  2788
+other song -5 dB                    16 |  100%  100%   44% |   25%   12% |   12% |   0   0 |   88%  100% |    35  2267
+other song -10 dB                   16 |   81%   81%   19% |    6%    6% |    0% |   0   0 |   62%   88% |    11   979
+== another song on top              48 |   94%   94%   42% |   27%   17% |   23% |   0   0 |   79%   96% |    11  1849
+
+noise suppression                   16 |  100%  100%  100% |   94%   94% |   94% |   0   0 |   94%   94% |    56  1135
+telephone AMR 4.75                  16 |   94%   94%  100% |  100%   94% |   75% |   0   0 |   94%   94% |     4    93
+GSM                                 16 |  100%  100%   94% |   94%   94% |   88% |   0   0 |   94%  100% |    24   225
+Opus 8 kbit/s                       16 |   94%   94%  100% |   94%   94% |  100% |   0   0 |   94%   94% |    11   181
+== processed                        64 |   97%   97%   98% |   95%   94% |   89% |   0   0 |   94%   95% |     4   172
+
+hand, 5 cm/s                        16 |  100%  100%  100% |  100%  100% |  100% |   0   0 |  100%  100% |   129   492
+strolling, .5 m/s                   16 |  100%  100%  100% |  100%  100% |  100% |   0   0 |  100%  100% |    46   142
+walking, 1.4 m/s                    16 |   44%   44%  100% |  100%  100% |  100% |   0   0 |  100%  100% |     8    27
+clock 200 ppm off                   16 |  100%  100%  100% |  100%  100% |  100% |   0   0 |  100%  100% |    59   268
+== moving, clock                    64 |   86%   86%  100% |  100%  100% |  100% |   0   0 |  100%  100% |     8   167
+
+pub, crowd -15 dB                   16 |   69%   94%   94% |    0%    0% |    0% |   0   0 |   44%   69% |    14   388
+pub, crowd -20 dB                   16 |    0%   50%   62% |    0%    0% |    0% |   0   0 |    0%    0% |     6   213
+through a wall                      16 |    6%   31%   88% |    6%    0% |   38% |   0   0 |    6%   12% |     7    29
+voice message from a bar            16 |   62%   75%  100% |   31%    6% |    0% |   0   0 |   25%   44% |    -2     1
+strolling in a loud station         16 |    0%    6%   69% |   81%   19% |   12% |   0   0 |   62%   75% |    -2    -1
+filmed loud party, 2 s              16 |   69%   69%   94% |   12%    0% |   12% |   0   0 |   50%   56% |    -2     6
+== how far it goes                  96 |   34%   54%   84% |   22%    4% |   10% |   0   0 |   31%   43% |    -2    14
+
+named, but not playing: []
+  (a) still phone: named right by phase                         99.55%  (98.66% to 100.00%)
+  (b) processed: named right by phase                           96.88%  (90.62% to 100.00%)
+  (c) moving, clock: named right by phase                      100.00%  (100.00% to 100.00%)
+  (d) another song on top: one of the two named                100.00%  (100.00% to 100.00%)
+      both named                                                93.75%  (87.50% to 97.92%)
+  (f) v9, right song first in (a) to (c)                       100.00%  (100.00% to 100.00%)
+      v8                                                        94.35%  (90.18% to 97.32%)
+      pair hash                                                 83.63%  (78.57% to 87.80%)
+      v9 less v8                                                 5.65%  (2.68% to 9.82%)
