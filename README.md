@@ -6,9 +6,9 @@ Soham Kute, independent researcher | GitHub: [@sohamukute](https://github.com/so
 
 A phone can name a song from a few seconds of sound, but in loud places this often fails. Almost all known systems compare how loud the tones are and throw their phase away, because a room is said to destroy it. This project asks whether that is true. The answer is no: a room turns each tone by one fixed angle, and that angle can be taken out.
 
-![The phase of one tone in the song, in the recording, and the difference between them](paper/figures/arrows.png)
+![Arrows of one band put head to tail: at the right place of the song they walk away in one direction, at wrong places they wander around the start](paper/figures/arrows.png)
 
-The upper row is one tone of the song at eight moments, the next row the same tone in the recording. The difference is always the same when it is the right song, and anything at all when it is another one.
+This is one narrow band of a real phone recording of 10 s. For each short moment the phase of the recording is compared with the phase of the song, and the difference is drawn as a small arrow. The arrows are put head to tail. At the right place of the right song they walk away in one direction (blue), at 20 wrong places they wander around the start (grey). Only 7% of the sound in this band belongs to the song, and the direction is still clear. The program adds up 402 such bands.
 
 | Read | What it is |
 |---|---|
@@ -28,7 +28,9 @@ The upper row is one tone of the song at eight moments, the next row the same to
 | Athens recordings, noise near the microphone, 2 s | **97.5%** | old pair hash 64.1% among the same songs |
 | Adverts in shops, put together by computer, down to 10 dB below the shop's noise | **173 of 173** plays logged once | no real shop was visited |
 
-![Right song first on SD-RR, all systems](paper/figures/systems.png)
+![Right song first with 10 s of SD-RR: Tonewitness v10 100%, best published system 84.6%](paper/figures/systems.png)
+
+Blue is this project, grey is everything else. Versions 8 to 10 were asked about the 711 recordings that were kept closed, all others about all 1,488.
 
 ### What failed
 
