@@ -32,7 +32,7 @@ def finds(back=""):
     R = dict(sorted(kv for f in DIR.glob(f"walmart{back}_[0-9]*.json") for kv in json.loads(f.read_text()).items())); place = lambda q: float(q[1].split()[1]) + q[2] - q[0]          # where the radio stood when the film began
     fits = {k: [q for q in r["found"] if r["seconds"] < 15 or any(p is not q and p[1].split()[0] == q[1].split()[0] and abs(place(p) - place(q)) <= .1 for p in r["found"])] for k, r in R.items()}; return R, {k: q for k, q in fits.items() if q}
 def show():
-    L = json.loads((SRC / "walmart/list.json").read_text()); out = dict(list=[[f["date"], f["title"]] for f in L], hours=round(catalogue().hours, 1))
+    L = json.loads((SRC / "walmart/list.json").read_text()); C = catalogue(); assert C.facts, "the radio is not in the catalogue: run make first"; out = dict(dates=[f["date"] for f in L], hours=round(C.hours, 1))
     for back in ("", "back"):
         R, sure = finds(back); print(f"{'radio backwards' if back else 'radio'}: {len(R)} films, {sum(r['seconds'] for r in R.values()) / 60:.0f} minutes, {sum(r['windows'] for r in R.values())} windows, {sum(len(r['found']) for r in R.values())} names; films with a find: {len(sure)}")
         for k, q in sure.items(): print("  ", k, L[int(k)]["date"], L[int(k)]["title"][:60], "|", len(q), "windows from", q[0][0], "to", q[-1][0], "s |", q[0][1], f"at {q[0][2]:.1f} s | evidence {max(p[3] for p in q):.0f} | loudness {[p[6] for p in q][:6]}")
